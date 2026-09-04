@@ -1,0 +1,266 @@
+/* ==========================================================================
+   DIGITAL COLLECTION — grid, product page, free-download CTA
+   ========================================================================== */
+
+.digital-collection-page {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+}
+.digital-collection-eyebrow {
+  font-family: var(--font-menu);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+.digital-collection-title {
+  font-size: 2rem;
+  color: var(--fg);
+  margin-bottom: 2.5rem;
+}
+
+.digital-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2.5rem 1.75rem;
+}
+
+.digital-grid-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.digital-grid-image-box {
+  position: relative;
+  background: var(--bg-soft);
+  border-radius: 4px;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+.digital-grid-image-box img {
+  max-width: 78%;
+  max-height: 78%;
+  object-fit: contain;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+.digital-grid-image-placeholder {
+  width: 60%;
+  height: 60%;
+  background: var(--border);
+  border-radius: 4px;
+}
+.digital-grid-tag {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  background: var(--fg);
+  color: #fff;
+  font-family: var(--font-menu);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+}
+
+.digital-grid-category {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--fg);
+  background: var(--lavender);
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  margin-bottom: 0.7rem;
+}
+
+.digital-grid-title {
+  font-size: 0.92rem;
+  color: var(--fg);
+  margin-bottom: 0.35rem;
+  line-height: 1.35;
+}
+
+.digital-grid-price {
+  font-family: var(--font-menu);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---- product detail page ---- */
+.digital-pdp {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+.digital-pdp-breadcrumb {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+.digital-pdp-breadcrumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.digital-pdp-breadcrumb a:hover { color: var(--fg); }
+.digital-pdp-breadcrumb span { color: var(--fg); }
+
+.digital-pdp-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+@media (max-width: 800px) {
+  .digital-pdp-layout { grid-template-columns: 1fr; }
+}
+
+.digital-pdp-image {
+  background: var(--bg-soft);
+  border-radius: 4px;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.digital-pdp-image img {
+  max-width: 70%;
+  max-height: 70%;
+  object-fit: contain;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+}
+.digital-pdp-image-placeholder {
+  width: 55%;
+  height: 55%;
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.digital-pdp-tag {
+  font-family: var(--font-menu);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+.digital-pdp-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.digital-pdp-title-row h1 {
+  font-size: 1.8rem;
+  color: var(--fg);
+  line-height: 1.25;
+}
+.digital-pdp-price {
+  font-family: var(--font-menu);
+  font-size: 0.9rem;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.digital-pdp-category {
+  font-family: var(--font-menu);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.75rem;
+}
+
+.digital-pdp-buy {
+  margin-bottom: 2rem;
+}
+
+.digital-pdp-contact-btn {
+  display: block;
+  text-align: center;
+  padding: 0.95rem 1.5rem;
+  background: var(--fg);
+  color: #fff;
+  border-radius: 999px;
+  text-decoration: none;
+  font-family: var(--font-menu);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.digital-pdp-contact-btn:hover { opacity: 0.88; }
+
+.digital-pdp-description {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+}
+.digital-pdp-desc-label {
+  font-family: var(--font-menu);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--fg);
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid var(--fg);
+  display: inline-block;
+  padding-bottom: 0.4rem;
+}
+.digital-pdp-description p:last-child {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--fg);
+}
+
+/* ---- free-download CTA: matches the reference card exactly ---- */
+.digital-cta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.digital-cta-input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.92rem;
+  background: var(--bg);
+  color: var(--fg);
+  outline: none;
+}
+.digital-cta-input:focus {
+  border-color: var(--fg);
+}
+.digital-cta-btn {
+  width: 100%;
+  padding: 0.95rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--fg);
+  color: #fff;
+  font-family: var(--font-menu);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.digital-cta-btn:hover { opacity: 0.88; }
+.digital-cta-btn:disabled { opacity: 0.5; cursor: wait; }
+.digital-success {
+  color: var(--swatch-green);
+  font-size: 0.9rem;
+}
+.digital-error {
+  color: var(--swatch-red);
+  font-size: 0.8rem;
+}
