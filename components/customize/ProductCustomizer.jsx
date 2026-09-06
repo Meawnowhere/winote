@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
+import { compressImageToBlob, uploadCustomImage } from "@/lib/uploadCustomImage";
 import ProductMockup from "./ProductMockup";
 
 const CURRENCY = { en: "DA", ar: "دج" };
@@ -110,37 +111,11 @@ const STEP_LABELS = {
   thread: { en: "Thread", ar: "الخيط" },
 };
 
-function compressImage(file, maxSide = 1400) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = reject;
-    reader.onload = () => {
-      const image = new Image();
-      image.onerror = reject;
-      image.onload = () => {
-        const scale = Math.min(
-          1,
-          maxSide / Math.max(image.width, image.height),
-        );
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(image.width * scale));
-        canvas.height = Math.max(1, Math.round(image.height * scale));
-        canvas
-          .getContext("2d")
-          .drawImage(image, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
-      };
-      image.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
 function StepIcon({ index }) {
   return <span className="custom-step-icon">{index + 1}</span>;
 }
 
-export default function ProductCustomizer({ productKey }) {
+export default function ProductCustomizer({ productKey, threadColors }) {
   const config = PRODUCT_CONFIG[productKey] || PRODUCT_CONFIG.poster;
   const { lang } = useLanguage();
   const { addItem } = useCart();
@@ -149,23 +124,31 @@ export default function ProductCustomizer({ productKey }) {
   const currency = CURRENCY[lang];
   const fileInputRef = useRef(null);
 
+  // Admin-managed colors from Supabase, falling back to the built-in
+  // defaults if the table is empty or hasn't been created yet.
+  const threadColorOptions =
+    threadColors && threadColors.length ? threadColors : THREAD_COLORS;
+
   const [activeStep, setActiveStep] = useState(config.steps[0]);
-  const [image, setImage] = useState(null);
+  const [image, setImage] = useState(null); // instant local preview (blob: URL)
+  const [uploadedImageUrl, setUploadedImageUrl] = useState(null); // real hosted URL, used in the cart
+  const [uploading, setUploading] = useState(false);
   const [sizeId, setSizeId] = useState("a4");
   const [frameColor, setFrameColor] = useState("white");
   const [threadMode, setThreadMode] = useState("with");
-  const [threadColor, setThreadColor] = useState(THREAD_COLORS[0].value);
+  const [threadColor, setThreadColor] = useState(threadColorOptions[0].value);
   const [quantity, setQuantity] = useState(1);
   const [imageError, setImageError] = useState("");
   const [added, setAdded] = useState(false);
+  const [validationError, setValidationError] = useState("");
 
   const size =
     config.options.find((option) => option.id === sizeId) || config.options[0];
   const color =
     FRAME_COLORS.find((option) => option.id === frameColor) || FRAME_COLORS[0];
   const selectedThread =
-    THREAD_COLORS.find((option) => option.value === threadColor) ||
-    THREAD_COLORS[0];
+    threadColorOptions.find((option) => option.value === threadColor) ||
+    threadColorOptions[0];
   const unitPrice =
     config.basePrice +
     (size?.delta || 0) +
@@ -197,6 +180,12 @@ export default function ProductCustomizer({ productKey }) {
       withThread: isAr ? "مع خيط" : "With thread",
       color: isAr ? "اللون" : "Color",
       format: isAr ? "الحجم" : "Size",
+      chooseFirst: isAr
+        ? "يرجى اختيار صورة قبل المتابعة."
+        : "Please choose an image before continuing.",
+      stillUploading: isAr
+        ? "الصورة لا تزال قيد الرفع، يرجى الانتظار قليلاً."
+        : "Your image is still uploading — please wait a moment.",
     }),
     [isAr],
   );
@@ -210,9 +199,18 @@ export default function ProductCustomizer({ productKey }) {
     }
     try {
       setImageError("");
-      setImage(await compressImage(file));
-    } catch {
+      setValidationError("");
+      const { blob, previewUrl } = await compressImageToBlob(file);
+      setImage(previewUrl); // shows instantly, no network wait
+      setUploadedImageUrl(null);
+      setUploading(true);
+      const publicUrl = await uploadCustomImage(blob, { folder: productKey });
+      setUploadedImageUrl(publicUrl);
+    } catch (err) {
+      console.error("ProductCustomizer: image upload failed", err);
       setImageError(copy.imageError);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -222,11 +220,10 @@ export default function ProductCustomizer({ productKey }) {
     name_en: `${config.product.en}${productKey === "frame" ? ` — ${size.en} ${frameColor}` : ""}`,
     name_ar: `${config.product.ar}${productKey === "frame" ? ` — ${size.ar} ${frameColor === "white" ? "أبيض" : "أسود"}` : ""}`,
     price: unitPrice,
-    image: image || config.fallbackImage,
+    image: uploadedImageUrl || config.fallbackImage,
     build: {
       product: productKey,
-      image: image || "",
-      imagePreview: image || config.fallbackImage,
+      image: uploadedImageUrl || "",
       ...(productKey === "frame"
         ? { size: size.id, frameColor, frameColorHex: color.value }
         : {}),
@@ -240,13 +237,39 @@ export default function ProductCustomizer({ productKey }) {
     },
   });
 
+  const requiresImage = config.steps.includes("image");
+
+  const validateBeforeCart = () => {
+    if (requiresImage && !image) {
+      setValidationError(copy.chooseFirst);
+      setActiveStep("image");
+      return false;
+    }
+    if (requiresImage && uploading) {
+      setValidationError(copy.stillUploading);
+      setActiveStep("image");
+      return false;
+    }
+    if (requiresImage && image && !uploadedImageUrl) {
+      // upload failed silently or was interrupted — don't let a broken
+      // link end up in someone's cart
+      setValidationError(copy.imageError);
+      setActiveStep("image");
+      return false;
+    }
+    setValidationError("");
+    return true;
+  };
+
   const handleAdd = () => {
+    if (!validateBeforeCart()) return;
     addItem(buildBody(), quantity);
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   };
 
   const handleBuy = () => {
+    if (!validateBeforeCart()) return;
     addItem(buildBody(), quantity);
     router.push("/checkout");
   };
@@ -369,16 +392,24 @@ export default function ProductCustomizer({ productKey }) {
                 <div className="custom-upload-copy">
                   <strong>
                     {image
-                      ? isAr
-                        ? "صورتك جاهزة"
-                        : "Your image is ready"
+                      ? uploading
+                        ? isAr
+                          ? "جارٍ رفع صورتك..."
+                          : "Uploading your image…"
+                        : isAr
+                          ? "صورتك جاهزة"
+                          : "Your image is ready"
                       : copy.upload}
                   </strong>
                   <small>
                     {image
-                      ? isAr
-                        ? "تظهر مباشرة في المعاينة"
-                        : "It appears in the preview instantly"
+                      ? uploading
+                        ? isAr
+                          ? "لحظات ويصبح بإمكانك المتابعة"
+                          : "Just a moment before you continue"
+                        : isAr
+                          ? "تظهر مباشرة في المعاينة"
+                          : "It appears in the preview instantly"
                       : "JPG, PNG · 8MB max"}
                   </small>
                 </div>
@@ -393,7 +424,10 @@ export default function ProductCustomizer({ productKey }) {
                   <button
                     type="button"
                     className="custom-text-btn"
-                    onClick={() => setImage(null)}
+                    onClick={() => {
+                      setImage(null);
+                      setUploadedImageUrl(null);
+                    }}
                   >
                     {copy.remove}
                   </button>
@@ -436,7 +470,7 @@ export default function ProductCustomizer({ productKey }) {
                 <div className="custom-thread-colors">
                   <p>{isAr ? "لون الخيط" : "Thread color"}</p>
                   <div>
-                    {THREAD_COLORS.map((option) => (
+                    {threadColorOptions.map((option) => (
                       <button
                         type="button"
                         key={option.id}
@@ -541,6 +575,15 @@ export default function ProductCustomizer({ productKey }) {
                 {total.toLocaleString()} {currency}
               </strong>
             </div>
+            {validationError && (
+              <p
+                className="custom-error"
+                role="alert"
+                style={{ marginBottom: "0.75rem" }}
+              >
+                {validationError}
+              </p>
+            )}
             <button
               type="button"
               className="custom-primary-btn"

@@ -1,5 +1,7 @@
 "use client";
 
+import BookmarkTassel from "./BookmarkTassel";
+
 const FALLBACK_IMAGES = {
   poster: "/images/customize/poster-card.jpg",
   frame: "/images/customize/frame-card.jpg",
@@ -50,10 +52,9 @@ function BookmarkMockup({ image, threadMode, threadColor, imageLabel }) {
           />
         </div>
         {threadMode === "with" && (
-          <span
-            className="custom-bookmark-thread"
-            style={{ background: threadColor }}
-          />
+          <span className="custom-bookmark-tassel">
+            <BookmarkTassel color={threadColor} />
+          </span>
         )}
       </div>
     </div>

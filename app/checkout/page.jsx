@@ -54,6 +54,7 @@ const copy = {
     chooseWilaya: "Select your wilaya",
     chooseCommune: "Select your commune",
     required: "Required",
+    invalidPhone: "Enter a valid 10-digit phone number",
     selectWilaya: "Please select a wilaya",
     selectCommune: "Please select a commune",
     selectDelivery: "Select a wilaya to see delivery price",
@@ -102,6 +103,7 @@ const copy = {
     chooseWilaya: "اختر الولاية",
     chooseCommune: "اختر البلدية",
     required: "مطلوب",
+    invalidPhone: "أدخل رقم هاتف صحيح مكوّن من 10 أرقام",
     selectWilaya: "يرجى اختيار الولاية",
     selectCommune: "يرجى اختيار البلدية",
     selectDelivery: "اختر الولاية لمعرفة سعر التوصيل",
@@ -178,7 +180,9 @@ export default function CheckoutPage() {
 
   const updateField = (event) => {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const nextValue =
+      name === "phone" ? value.replace(/\D/g, "").slice(0, 10) : value;
+    setForm((current) => ({ ...current, [name]: nextValue }));
     if (errors[name]) setErrors((current) => ({ ...current, [name]: "" }));
   };
 
@@ -187,6 +191,9 @@ export default function CheckoutPage() {
     ["firstName", "lastName", "phone", "address"].forEach((field) => {
       if (!form[field].trim()) nextErrors[field] = text.required;
     });
+    if (form.phone.trim() && !/^\d{10}$/.test(form.phone.trim())) {
+      nextErrors.phone = text.invalidPhone;
+    }
     if (!selectedWilaya) nextErrors.wilaya = text.selectWilaya;
     if (!form.commune) nextErrors.commune = text.selectCommune;
     if (
@@ -454,7 +461,8 @@ export default function CheckoutPage() {
                 label={text.phone}
                 name="phone"
                 type="tel"
-                inputMode="tel"
+                inputMode="numeric"
+                maxLength={10}
                 value={form.phone}
                 onChange={updateField}
                 error={errors.phone}
@@ -699,6 +707,7 @@ function Field({
   children,
   type = "text",
   inputMode,
+  maxLength,
   disabled = false,
 }) {
   return (
@@ -719,6 +728,7 @@ function Field({
           name={name}
           type={type}
           inputMode={inputMode}
+          maxLength={maxLength}
           value={value}
           onChange={onChange}
           className={error ? "has-error" : ""}

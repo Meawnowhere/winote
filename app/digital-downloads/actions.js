@@ -26,6 +26,7 @@ export async function requestFreeDownload(productId, email) {
     });
     return { success: true };
   } catch (err) {
+    console.error("requestFreeDownload: sendDownloadEmail failed:", err);
     return {
       error: "Could not send the email right now. Please try again shortly.",
     };

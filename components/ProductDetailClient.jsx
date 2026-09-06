@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
+import { nearestColorName } from "@/lib/colorNames";
 
 // product: { id, name_en, name_ar, description_en, description_ar, price, stock, category_name_en, category_name_ar, swatches: [hex,...], images: [url,...] }
 // suggestion: { type: 'bundle', bundle: {...} } | { type: 'fallback', products: [...] } | null
@@ -27,11 +28,14 @@ export default function ProductDetailClient({ product, suggestion }) {
   const [added, setAdded] = useState(false);
   const [suggestionAdded, setSuggestionAdded] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
+  const selectedColorName = selectedColor
+    ? nearestColorName(selectedColor)
+    : null;
 
-  const colorSuffix = selectedColor
+  const colorSuffix = selectedColorName
     ? isAr
-      ? ` — اللون ${selectedColor.toUpperCase()}`
-      : ` — Color ${selectedColor.toUpperCase()}`
+      ? ` — اللون ${selectedColorName.ar}`
+      : ` — Color ${selectedColorName.en}`
     : "";
 
   const handleAddToCart = () => {
@@ -39,8 +43,8 @@ export default function ProductDetailClient({ product, suggestion }) {
       {
         id: product.id,
         type: "product",
-        name_en: `${product.name_en}${selectedColor ? ` — Color ${selectedColor.toUpperCase()}` : ""}`,
-        name_ar: `${product.name_ar}${selectedColor ? ` — اللون ${selectedColor.toUpperCase()}` : ""}`,
+        name_en: `${product.name_en}${selectedColorName ? ` — Color ${selectedColorName.en}` : ""}`,
+        name_ar: `${product.name_ar}${selectedColorName ? ` — اللون ${selectedColorName.ar}` : ""}`,
         price: Number(product.price),
         image: productImages[0],
       },
@@ -55,8 +59,8 @@ export default function ProductDetailClient({ product, suggestion }) {
       {
         id: product.id,
         type: "product",
-        name_en: `${product.name_en}${selectedColor ? ` — Color ${selectedColor.toUpperCase()}` : ""}`,
-        name_ar: `${product.name_ar}${selectedColor ? ` — اللون ${selectedColor.toUpperCase()}` : ""}`,
+        name_en: `${product.name_en}${selectedColorName ? ` — Color ${selectedColorName.en}` : ""}`,
+        name_ar: `${product.name_ar}${selectedColorName ? ` — اللون ${selectedColorName.ar}` : ""}`,
         price: Number(product.price),
         image: productImages[0],
       },
@@ -295,7 +299,7 @@ export default function ProductDetailClient({ product, suggestion }) {
                 color: "var(--fg)",
               }}
             >
-              {Number(product.price).toLocaleString()} DA
+              {Number(product.price).toLocaleString()} {isAr ? "دج" : "DA"}
             </span>
           </div>
 
@@ -321,10 +325,10 @@ export default function ProductDetailClient({ product, suggestion }) {
                 }}
               >
                 {isAr ? "اللون" : "Color"}
-                {selectedColor ? (
+                {selectedColorName ? (
                   <span style={{ color: "var(--fg)", textTransform: "none", letterSpacing: 0 }}>
                     {" "}
-                    · {selectedColor.toUpperCase()}
+                    · {isAr ? selectedColorName.ar : selectedColorName.en}
                   </span>
                 ) : null}
               </p>
@@ -335,31 +339,36 @@ export default function ProductDetailClient({ product, suggestion }) {
                   gap: "0.6rem",
                 }}
               >
-                {swatches.map((hex, i) => (
-                  <button
-                    key={hex + i}
-                    type="button"
-                    onClick={() => setSelectedColor(hex)}
-                    aria-label={isAr ? `اختر اللون ${hex}` : `Choose color ${hex}`}
-                    aria-pressed={selectedColor === hex}
-                    style={{
-                      width: "2rem",
-                      height: "2rem",
-                      borderRadius: "50%",
-                      background: hex,
-                      cursor: "pointer",
-                      boxSizing: "border-box",
-                      border: `1.5px solid ${hex}`,
-                      outline:
-                        selectedColor === hex
-                          ? "1.5px solid var(--fg)"
-                          : "1.5px solid transparent",
-                      outlineOffset: "2px",
-                      transition: "outline-color 0.15s ease",
-                      flexShrink: 0,
-                    }}
-                  />
-                ))}
+                {swatches.map((hex, i) => {
+                  const name = nearestColorName(hex);
+                  return (
+                    <button
+                      key={hex + i}
+                      type="button"
+                      onClick={() => setSelectedColor(hex)}
+                      aria-label={
+                        isAr ? `اختر اللون ${name.ar}` : `Choose color ${name.en}`
+                      }
+                      aria-pressed={selectedColor === hex}
+                      style={{
+                        width: "2rem",
+                        height: "2rem",
+                        borderRadius: "50%",
+                        background: hex,
+                        cursor: "pointer",
+                        boxSizing: "border-box",
+                        border: `1.5px solid ${hex}`,
+                        outline:
+                          selectedColor === hex
+                            ? "1.5px solid var(--fg)"
+                            : "1.5px solid transparent",
+                        outlineOffset: "2px",
+                        transition: "outline-color 0.15s ease",
+                        flexShrink: 0,
+                      }}
+                    />
+                  );
+                })}
               </div>
             </div>
           )}
@@ -779,7 +788,7 @@ export default function ProductDetailClient({ product, suggestion }) {
                         fontWeight: "600",
                       }}
                     >
-                      {Number(p.price).toLocaleString()} DA
+                      {Number(p.price).toLocaleString()} {isAr ? "دج" : "DA"}
                     </p>
                   </Link>
                   <button

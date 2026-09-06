@@ -34,6 +34,7 @@ export default async function BundlesListPage() {
           No bundles yet — create one to start pairing products together.
         </p>
       ) : (
+        <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
             <tr>
@@ -69,6 +70,7 @@ export default async function BundlesListPage() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

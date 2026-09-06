@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
@@ -14,6 +15,7 @@ const labels = {
   bundles: { en: "Bundles", ar: "الحزم" },
   digital: { en: "Digital downloads", ar: "التحميلات الرقمية" },
   feedback: { en: "Feedback photos", ar: "صور العملاء" },
+  threadColors: { en: "Thread colors", ar: "ألوان الخيط" },
   signout: { en: "Sign out", ar: "تسجيل الخروج" },
 };
 
@@ -24,6 +26,7 @@ const links = [
   { href: "/admin/categories", key: "categories" },
   { href: "/admin/bundles", key: "bundles" },
   { href: "/admin/digital-downloads", key: "digital" },
+  { href: "/admin/thread-colors", key: "threadColors" },
   { href: "/admin/feedback", key: "feedback" },
 ];
 
@@ -32,6 +35,7 @@ export default function AdminSidebar() {
   const router = useRouter();
   const { lang, setLang } = useLanguage();
   const isAr = lang === "ar";
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleSignOut = async () => {
     const supabase = createClient();
@@ -41,38 +45,68 @@ export default function AdminSidebar() {
   };
 
   return (
-    <aside className="admin-sidebar" dir={isAr ? "rtl" : "ltr"}>
-      <div>
-        <div className="admin-logo">
-          <Logo height={40} />
+    <>
+      {/* Compact bar shown only on small screens — the full nav below
+          becomes a fullscreen overlay toggled from here. */}
+      <div className="admin-topbar" dir={isAr ? "rtl" : "ltr"}>
+        <div className="admin-topbar-logo">
+          <Logo height={28} />
         </div>
-
-        <div className="admin-lang-toggle">
-          <span className={!isAr ? "active" : ""} onClick={() => setLang("en")}>
-            en
-          </span>
-          <span className="admin-lang-sep">/</span>
-          <span className={isAr ? "active" : ""} onClick={() => setLang("ar")}>
-            ar
-          </span>
-        </div>
-
-        <nav className="admin-nav">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`admin-nav-link ${pathname === link.href ? "active" : ""}`}
-            >
-              {labels[link.key][lang]}
-            </Link>
-          ))}
-        </nav>
+        <button
+          type="button"
+          className="admin-topbar-toggle"
+          onClick={() => setMobileOpen((open) => !open)}
+          aria-label={isAr ? "القائمة" : "Menu"}
+          aria-expanded={mobileOpen}
+        >
+          {mobileOpen ? "✕" : "☰"}
+        </button>
       </div>
 
-      <button className="admin-signout" onClick={handleSignOut}>
-        {labels.signout[lang]}
-      </button>
-    </aside>
+      {mobileOpen && (
+        <div
+          className="admin-sidebar-backdrop"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      <aside
+        className={`admin-sidebar ${mobileOpen ? "mobile-open" : ""}`}
+        dir={isAr ? "rtl" : "ltr"}
+      >
+        <div>
+          <div className="admin-logo">
+            <Logo height={40} />
+          </div>
+
+          <div className="admin-lang-toggle">
+            <span className={!isAr ? "active" : ""} onClick={() => setLang("en")}>
+              en
+            </span>
+            <span className="admin-lang-sep">/</span>
+            <span className={isAr ? "active" : ""} onClick={() => setLang("ar")}>
+              ar
+            </span>
+          </div>
+
+          <nav className="admin-nav">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className={`admin-nav-link ${pathname === link.href ? "active" : ""}`}
+              >
+                {labels[link.key][lang]}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <button className="admin-signout" onClick={handleSignOut}>
+          {labels.signout[lang]}
+        </button>
+      </aside>
+    </>
   );
 }

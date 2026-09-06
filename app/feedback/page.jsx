@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase-server";
-import FeedbackGallery from "@/components/FeedbackGallery";
+import FeedbackPageClient from "@/components/FeedbackPageClient";
 
 export const dynamic = "force-dynamic";
 
@@ -12,19 +12,5 @@ export default async function FeedbackPage() {
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
 
-  return (
-    <main className="feedback-page">
-      <section className="feedback-page__intro">
-        <p className="feedback-page__eyebrow">Winote community</p>
-        <h1>Feedback, kept close.</h1>
-        <p>
-          A collection of little moments shared by the people who fill their
-          days with Winote.
-        </p>
-      </section>
-      <div className="feedback-page__gallery">
-        <FeedbackGallery photos={error ? [] : photos || []} />
-      </div>
-    </main>
-  );
+  return <FeedbackPageClient photos={error ? [] : photos || []} />;
 }

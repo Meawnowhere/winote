@@ -211,23 +211,9 @@ export default function FeedbackGallery({
             </button>
 
             <div className="feedback-gallery__feature-copy">
-              <p className="feedback-gallery__eyebrow">
-                {isAr ? "من دفاتر مجتمعنا" : "From the Winote desk"}
-              </p>
-              <p className="feedback-gallery__caption">
-                {selectedCaption ||
-                  (isAr
-                    ? "لحظة صغيرة تستحق أن تُحفظ."
-                    : "A small moment worth keeping.")}
-              </p>
-              {selectedDate ? (
-                <time
-                  className="feedback-gallery__date"
-                  dateTime={selectedPhoto.created_at}
-                >
-                  {selectedDate}
-                </time>
-              ) : null}
+              
+              
+              
             </div>
           </div>
 
@@ -434,7 +420,7 @@ export default function FeedbackGallery({
           background: var(--feedback-paper);
           border: 0;
           cursor: zoom-in;
-          min-height: clamp(19rem, 48vw, 36rem);
+          min-height: clamp(12rem, 28vw, 20rem);
           overflow: hidden;
           padding: 0;
           position: relative;
@@ -536,8 +522,8 @@ export default function FeedbackGallery({
           background: var(--feedback-paper);
           border: 1px solid transparent;
           cursor: pointer;
-          flex: 0 0 clamp(3.6rem, 10vw, 5.2rem);
-          height: clamp(4.5rem, 12vw, 6.5rem);
+          flex: 0 0 clamp(2.8rem, 8vw, 4rem);
+          height: clamp(3.5rem, 9vw, 5rem);
           opacity: 0.58;
           overflow: hidden;
           padding: 0.22rem;
@@ -563,8 +549,8 @@ export default function FeedbackGallery({
 
         .feedback-gallery__grid {
           display: grid;
-          gap: clamp(1rem, 2vw, 1.8rem);
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: clamp(0.8rem, 1.6vw, 1.4rem);
+          grid-template-columns: repeat(5, minmax(0, 1fr));
         }
 
         .feedback-gallery__card {
@@ -809,7 +795,7 @@ export default function FeedbackGallery({
 
         @media (max-width: 440px) {
           .feedback-gallery__hero {
-            min-height: 22rem;
+            min-height: 14rem;
           }
 
           .feedback-gallery__hero-meta {

@@ -52,6 +52,7 @@ export default async function AdminDashboard() {
       {!recentOrders?.length ? (
         <p className="admin-empty">No orders yet.</p>
       ) : (
+        <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
             <tr>
@@ -89,6 +90,7 @@ export default async function AdminDashboard() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

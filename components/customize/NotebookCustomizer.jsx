@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
+import { compressImageToBlob, uploadCustomImage } from "@/lib/uploadCustomImage";
 import NotebookMockup from "./NotebookMockup";
 
 const CURRENCY = { en: "DA", ar: "دج" };
@@ -153,7 +154,9 @@ export default function NotebookCustomizer() {
   const [sizeId, setSizeId] = useState("a5");
   const [colorHex, setColorHex] = useState("#33415c");
   const [pagesId, setPagesId] = useState("dotted");
-  const [coverImage, setCoverImage] = useState(null);
+  const [coverImage, setCoverImage] = useState(null); // instant local preview (blob: URL)
+  const [uploadedCoverUrl, setUploadedCoverUrl] = useState(null); // real hosted URL, used in the cart
+  const [coverUploading, setCoverUploading] = useState(false);
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [label, setLabel] = useState("");
@@ -184,7 +187,7 @@ export default function NotebookCustomizer() {
     setColorHex(rgbToHex(next.r, next.g, next.b));
   };
 
-  const handleCoverImage = (event) => {
+  const handleCoverImage = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
@@ -202,9 +205,23 @@ export default function NotebookCustomizer() {
       return;
     }
     setImageError("");
-    const reader = new FileReader();
-    reader.onload = () => setCoverImage(reader.result);
-    reader.readAsDataURL(file);
+    try {
+      const { blob, previewUrl } = await compressImageToBlob(file);
+      setCoverImage(previewUrl); // shows instantly, no network wait
+      setUploadedCoverUrl(null);
+      setCoverUploading(true);
+      const publicUrl = await uploadCustomImage(blob, { folder: "notebook" });
+      setUploadedCoverUrl(publicUrl);
+    } catch (err) {
+      console.error("NotebookCustomizer: cover upload failed", err);
+      setImageError(
+        isAr
+          ? "تعذّر رفع الصورة، حاول مجدداً."
+          : "Couldn't upload the image, please try again.",
+      );
+    } finally {
+      setCoverUploading(false);
+    }
   };
 
   const buildBody = () => ({
@@ -213,7 +230,7 @@ export default function NotebookCustomizer() {
     name_en: `Custom Notebook — ${sizeObj.en} · ${pagesObj.en} pages${title ? ` · "${title}"` : ""}`,
     name_ar: `دفتر مخصص — ${sizeObj.ar} · ${pagesObj.ar}${title ? ` · «${title}»` : ""}`,
     price: unitPrice,
-    image: swatchDataUri(colorHex),
+    image: uploadedCoverUrl || swatchDataUri(colorHex),
     build: {
       size: sizeObj.id,
       pageCount: sizeObj.id === "b6" ? 100 : 200,
@@ -222,19 +239,43 @@ export default function NotebookCustomizer() {
       title,
       subtitle,
       label,
-      hasCoverImage: Boolean(coverImage),
-      coverImage: coverImage || "",
+      hasCoverImage: Boolean(uploadedCoverUrl),
+      coverImage: uploadedCoverUrl || "",
       note: wantsNote ? note : "",
     },
   });
 
+  const validateBeforeCart = () => {
+    if (coverUploading) {
+      setImageError(
+        isAr
+          ? "الصورة لا تزال قيد الرفع، يرجى الانتظار قليلاً."
+          : "Your cover image is still uploading — please wait a moment.",
+      );
+      setActiveStep("cover");
+      return false;
+    }
+    if (coverImage && !uploadedCoverUrl) {
+      setImageError(
+        isAr
+          ? "تعذّر رفع الصورة، حاول مجدداً."
+          : "Couldn't upload the image, please try again.",
+      );
+      setActiveStep("cover");
+      return false;
+    }
+    return true;
+  };
+
   const handleAddToCart = () => {
+    if (!validateBeforeCart()) return;
     addItem(buildBody(), quantity);
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   };
 
   const handleBuyNow = () => {
+    if (!validateBeforeCart()) return;
     addItem(buildBody(), quantity);
     router.push("/checkout");
   };
@@ -433,7 +474,10 @@ export default function NotebookCustomizer() {
                   <button
                     type="button"
                     className="nbc-upload-remove"
-                    onClick={() => setCoverImage(null)}
+                    onClick={() => {
+                      setCoverImage(null);
+                      setUploadedCoverUrl(null);
+                    }}
                   >
                     {isAr ? "إزالة" : "Remove"}
                   </button>
@@ -446,6 +490,11 @@ export default function NotebookCustomizer() {
                   style={{ display: "none" }}
                 />
               </div>
+              {coverUploading && (
+                <p className="nbc-hint">
+                  {isAr ? "جارٍ رفع الصورة..." : "Uploading image…"}
+                </p>
+              )}
               {imageError && <p className="nbc-error">{imageError}</p>}
             </div>
           )}

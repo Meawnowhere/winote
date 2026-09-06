@@ -27,6 +27,7 @@ export default async function DigitalDownloadsAdminPage() {
           No digital downloads yet — add a PDF to get started.
         </p>
       ) : (
+        <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
             <tr>
@@ -65,6 +66,7 @@ export default async function DigitalDownloadsAdminPage() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

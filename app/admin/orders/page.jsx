@@ -17,6 +17,7 @@ export default async function OrdersPage() {
       {!orders?.length ? (
         <p className="admin-empty">No orders yet.</p>
       ) : (
+        <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
             <tr>
@@ -64,6 +65,7 @@ export default async function OrdersPage() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

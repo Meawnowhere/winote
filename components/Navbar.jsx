@@ -221,13 +221,14 @@ export default function Navbar() {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
 
-  // lock page scroll while the mobile drawer or search overlay is open
+  // lock page scroll only while the mobile drawer is open — the search
+  // overlay should never trap scrolling behind it
   useEffect(() => {
-    document.body.style.overflow = menuOpen || searchOpen ? "hidden" : "";
+    document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [menuOpen, searchOpen]);
+  }, [menuOpen]);
 
   // close the drawer automatically if the viewport grows past the mobile
   // breakpoint (e.g. rotating a tablet, or resizing a browser window)

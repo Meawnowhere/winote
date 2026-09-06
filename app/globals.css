@@ -1414,6 +1414,10 @@ body:has(.admin-shell) {
   background: #f4f4f8;
 }
 
+.admin-topbar {
+  display: none;
+}
+
 .admin-sidebar {
   width: 240px;
   flex-shrink: 0;
@@ -1489,6 +1493,12 @@ html[lang="ar"] .admin-nav-link {
   text-transform: lowercase;
   color: var(--fg);
   cursor: pointer;
+  /* Column-flex children with an auto margin absorb all the leftover
+     space on that side, so this always lands at the very bottom of the
+     sidebar no matter what justify-content ends up being at a given
+     breakpoint. */
+  margin-top: auto;
+  flex-shrink: 0;
 }
 
 .admin-main {
@@ -1566,10 +1576,17 @@ html[lang="ar"] .admin-nav-link {
 }
 
 /* ---- data table ---- */
+.admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 1rem;
+}
 .admin-table {
   width: 100%;
+  min-width: 640px;
   border-collapse: collapse;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 .admin-table th {
   text-align: left;
@@ -1886,18 +1903,73 @@ html[lang="ar"] .admin-nav-link {
   .admin-shell {
     flex-direction: column;
   }
-  .admin-sidebar {
-    width: 100%;
-    min-height: auto;
-    flex-direction: row;
+  .admin-topbar {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    background: var(--lavender);
+    position: sticky;
+    top: 0;
+    z-index: 500;
+  }
+  .admin-topbar-toggle {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 0.6rem;
+    background: rgba(255, 255, 255, 0.55);
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .admin-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 590;
+    background: rgba(20, 21, 26, 0.4);
+  }
+  .admin-sidebar {
+    position: fixed;
+    inset: 0;
+    z-index: 600;
+    width: 100%;
+    min-height: 100dvh;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 2rem;
+    padding: 1.5rem 1.5rem 2rem;
+    overflow-y: auto;
+    transform: translateY(-100%);
+    transition: transform 0.25s ease;
+  }
+  .admin-sidebar > div {
+    width: 100%;
+  }
+  .admin-signout {
+    width: 100%;
+  }
+  .admin-sidebar.mobile-open {
+    transform: translateY(0);
   }
   .admin-main {
-    padding: 1.5rem;
+    padding: 1.25rem;
   }
   .admin-form-row,
   .admin-form-row-3 {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .admin-main {
+    padding: 1rem 0.85rem;
+  }
+  .admin-title {
+    font-size: 1.35rem;
   }
 }
 @media (max-width: 820px) {
@@ -4199,8 +4271,14 @@ html[lang="ar"] .admin-nav-link {
       rgba(255, 255, 255, 0.08)
     ),
     url("/images/customize/customize-pattern.jpg");
-  background-position: center 47%;
-  background-size: cover;
+  /* Sized off the viewport, not this box — so the pattern renders at the
+     same scale in Arabic and English even though the two heroes end up
+     different heights (different title lengths/fonts). Using `cover`
+     here made the crop depend on this element's own height, which is
+     why the two languages used to zoom differently. */
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 130vw auto;
 }
 .chub-hero-text {
   position: relative;
@@ -4827,14 +4905,11 @@ body:has(.chub-page) .chub-page {
   max-width: none;
   min-height: 100svh;
   padding: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(247, 243, 234, 0.96) 0%,
-      rgba(247, 243, 234, 0.82) 45%,
-      rgba(247, 243, 234, 0.22) 100%
-    ),
-    url("/images/customize/customize-pattern.jpg") center / cover;
+  /* The floral pattern now lives only on .chub-hero (sized off the
+     viewport so it can't drift between languages) — this page-level
+     copy used to be scaled against the full page height, which is what
+     produced the giant, over-zoomed crop on some viewports. */
+  background: #f7f3ea;
 }
 
 body:has(.chub-page) .chub-hero {
@@ -4893,14 +4968,11 @@ body:has(.chub-reference-title-ar) {
 }
 
 body:has(.chub-reference-title-ar) .chub-page {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(236, 233, 222, 0.28) 0%,
-      rgba(236, 233, 222, 0.14) 52%,
-      rgba(236, 233, 222, 0.46) 100%
-    ),
-    url("/images/customize/customize-pattern.jpg") center / cover;
+  /* Pattern removed here on purpose — see the note on .chub-hero above.
+     Keeping a second, independently-scaled copy of the same image on
+     this taller box was what made the Arabic and English hero crops
+     drift apart. */
+  background: #ece9de;
 }
 
 body:has(.chub-reference-title-ar) .chub-hero {
@@ -5510,6 +5582,16 @@ body:has(.chub-reference-title-ar) .chub-grid {
     url("/images/customize/customize-pattern.jpg") center / cover;
 }
 
+.custom-mockup-bookmark {
+  /* The tassel hangs above the card itself, so this variant gets a
+     taller stage with the card pinned toward the bottom — leaving
+     open air above it for the tassel instead of getting clipped by
+     this container's overflow:hidden. */
+  min-height: 30rem;
+  align-items: flex-end;
+  padding-bottom: 1.75rem;
+}
+
 .custom-mockup::before {
   content: "";
   position: absolute;
@@ -5630,25 +5712,22 @@ body:has(.chub-reference-title-ar) .chub-grid {
   overflow: hidden;
 }
 
-.custom-bookmark-thread {
+.custom-bookmark-tassel {
   position: absolute;
-  top: -2.8rem;
+  top: -4.6rem;
   left: 50%;
-  width: 0.22rem;
-  height: 4rem;
+  z-index: 2;
+  width: 2.6rem;
   transform: translateX(-50%);
+  filter: drop-shadow(0 0.3rem 0.4rem rgba(52, 44, 32, 0.25));
+  pointer-events: none;
 }
 
-.custom-bookmark-thread::after {
-  content: "";
-  position: absolute;
-  bottom: -0.6rem;
-  left: 50%;
-  width: 0.85rem;
-  height: 0.85rem;
-  border-radius: 50%;
-  background: inherit;
-  transform: translateX(-50%);
+.custom-bookmark-tassel-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
 .custom-build-card {
@@ -5861,9 +5940,7 @@ body:has(.chub-reference-title-ar) .chub-grid {
 
 @media (max-width: 600px) {
   body:has(.chub-page) {
-    background:
-      linear-gradient(rgba(247, 243, 234, 0.7), rgba(247, 243, 234, 0.7)),
-      url("/images/customize/customize-pattern.jpg") center / cover;
+    background: #f7f3ea;
   }
 
   body:has(.chub-page) .chub-hero {
@@ -5958,6 +6035,10 @@ body:has(.chub-reference-title-ar) .chub-grid {
     min-height: 22rem;
   }
 
+  .custom-mockup-bookmark {
+    min-height: 29rem;
+  }
+
   .custom-build-card {
     padding: 1.1rem;
   }
@@ -5978,13 +6059,9 @@ body:has(.chub-page) {
 body:has(.chub-page) .chub-page {
   min-height: calc(100svh - var(--nav-h));
   padding: 0 0 4.5rem;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(247, 243, 234, 0.84),
-      rgba(247, 243, 234, 0.58)
-    ),
-    url("/images/customize/customize-pattern.jpg") center 30% / cover;
+  /* Solid only — the pattern lives on .chub-hero now (see below), sized
+     off the viewport so both languages render the exact same crop. */
+  background: #f7f3ea;
 }
 
 body:has(.chub-page) .chub-hero {
@@ -5993,13 +6070,23 @@ body:has(.chub-page) .chub-hero {
   padding: clamp(3.5rem, 8vw, 6.5rem) clamp(2rem, 8vw, 7.5rem);
   align-items: center;
   justify-content: center;
-  background:
+  background-color: #e8e2d5;
+  background-image:
     linear-gradient(
       90deg,
       rgba(238, 232, 218, 0.34),
       rgba(238, 232, 218, 0.06)
     ),
-    url("/images/customize/customize-pattern.jpg") center 31% / cover;
+    url("/images/customize/customize-pattern.jpg");
+  /* Tied to viewport width, not to this box's height, so the Arabic and
+     English heroes — which end up different heights because of their
+     different title lengths/fonts — still show the pattern at the same
+     zoom level. A taller hero simply reveals more of it; a shorter one
+     crops more, same as looking through a bigger or smaller window
+     onto the same fixed backdrop. */
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 130vw auto;
 }
 
 body:has(.chub-page) .chub-hero-text {
@@ -6568,6 +6655,10 @@ body:has(.chub-page) .chub-card-arrow {
     grid-row: 3;
   }
 
+  .admin-order-layout {
+    grid-template-columns: 1fr;
+  }
+
   .admin-order-rail {
     position: static;
   }
@@ -6758,104 +6849,6 @@ body:has(.chub-page) .chub-card-arrow {
 
   .site-footer .footer-link {
     font-size: 0.84rem;
-  }
-}
-
-/* Final reference lock: this intentionally comes after the older studio
-   refinements above so the Arabic screenshot treatment is not overridden. */
-body:has(.chub-reference-title-ar) {
-  background: #e9e6db;
-}
-
-body:has(.chub-reference-title-ar) .chub-page {
-  min-height: 100svh;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(236, 233, 222, 0.28) 0%,
-      rgba(236, 233, 222, 0.14) 52%,
-      rgba(236, 233, 222, 0.46) 100%
-    ),
-    url("/images/customize/customize-pattern.jpg") center / cover;
-}
-
-body:has(.chub-reference-title-ar) .chub-hero {
-  min-height: min(760px, calc(100svh - var(--nav-h)));
-  align-items: center;
-  justify-content: center;
-  padding: clamp(5.5rem, 11vh, 8.5rem) 1.25rem clamp(4rem, 9vh, 7rem);
-  background: transparent;
-  text-align: center;
-}
-
-body:has(.chub-reference-title-ar) .chub-hero-text {
-  z-index: 1;
-  display: flex;
-  max-width: 960px;
-  flex-direction: column;
-  align-items: center;
-  margin-inline: auto;
-}
-
-body:has(.chub-reference-title-ar) .chub-reference-title-ar {
-  max-width: none;
-  margin: 0;
-  color: #20201e;
-  font-family: "ThamanyahSerifDisplay", serif;
-  font-size: clamp(4.75rem, 10.9vw, 9rem);
-  font-style: normal;
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
-}
-
-body:has(.chub-reference-title-ar) .chub-sub {
-  max-width: none;
-  margin: clamp(2.3rem, 5vw, 3.8rem) auto 0;
-  color: #3c3b36;
-}
-
-body:has(.chub-reference-title-ar) .chub-sub-ar {
-  font-family: "ThamanyahSerifText", serif;
-  font-size: clamp(1.25rem, 2.45vw, 2rem);
-  line-height: 1.1;
-}
-
-@media (max-width: 600px) {
-  body:has(.chub-reference-title-ar) .chub-hero {
-    min-height: min(650px, calc(100svh - var(--nav-h)));
-    padding: 5rem 0.8rem 3.5rem;
-  }
-
-  body:has(.chub-reference-title-ar) .chub-reference-title-ar {
-    font-size: clamp(3.4rem, 16vw, 5.8rem);
-    line-height: 0.94;
-  }
-
-  body:has(.chub-reference-title-ar) .chub-sub-ar {
-    margin-top: 2rem;
-    font-size: 1.2rem;
-  }
-}
-
-body:has(.chub-reference-title-ar) .chub-reference-title-ar {
-  color: #292722;
-  font-family: "ThamanyahSerifDisplay", serif !important;
-  line-height: 1.4 !important;
-}
-
-body:has(.chub-reference-title-ar) .chub-title-brush {
-  font-family: "LemonBrushArabic", cursive;
-  color: #867d6a;
-}
-
-body:has(.chub-reference-title-ar) .chub-sub {
-  color: #292722;
-}
-
-@media (max-width: 600px) {
-  body:has(.chub-reference-title-ar) .chub-reference-title-ar {
-    line-height: 1.4;
   }
 }
 

@@ -27,7 +27,8 @@ export default async function CategoriesPage() {
       {!categories?.length ? (
         <p className="admin-empty">No categories yet — add one below.</p>
       ) : (
-        <table className="admin-table" style={{ marginBottom: "2rem" }}>
+        <div className="admin-table-wrap">
+          <table className="admin-table" style={{ marginBottom: "2rem" }}>
           <thead>
             <tr>
               <th>Name (EN)</th>
@@ -56,6 +57,7 @@ export default async function CategoriesPage() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
       <p className="admin-section-label">New category</p>
       <form

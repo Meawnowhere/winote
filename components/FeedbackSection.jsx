@@ -21,12 +21,12 @@ export default function FeedbackSection({
 }) {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
-  const sectionTitle = title || (isAr ? "من دفاتر مجتمعنا" : "From your desk");
+  const sectionTitle = title || (isAr ? "آرائكم" : "Your feedback");
   const sectionIntro =
     intro ||
     (isAr
-      ? "لحظات حقيقية، مكتوبة ومصوّرة من الأشخاص الذين يجعلون وينوت جزءاً من يومهم."
-      : "Real moments, written and photographed by the people who make Winote part of their everyday.");
+      ? " مكتوبة ومصوّرة من الأشخاص الذين يجعلون وينوت جزء من يومهم."
+      : "written and photographed by the people who make Winote part of their everyday.");
 
   return (
     <section
@@ -35,9 +35,7 @@ export default function FeedbackSection({
       aria-labelledby="feedback-section-title"
     >
       <div className="feedback-section__intro">
-        <p className="feedback-section__eyebrow">
-          {isAr ? "رسائل من مجتمعنا" : "A living archive"}
-        </p>
+        
         <h2 id="feedback-section-title" className="feedback-section__title">
           {sectionTitle}
         </h2>
@@ -81,7 +79,7 @@ export default function FeedbackSection({
         }
 
         .feedback-section__eyebrow {
-          color: var(--accent-warm, #b7694d);
+          color: var(--accent-warm, #414040);
           font-family: var(--font-menu, "Segoe UI", sans-serif);
           font-size: 0.63rem;
           letter-spacing: 0.15em;
