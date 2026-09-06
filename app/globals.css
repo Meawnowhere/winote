@@ -799,40 +799,30 @@ html[lang="ar"] .font-menu {
 }
 
 /* ==========================================================================
-   COLLECTION CAROUSEL
+   SHOP BY COLLECTIONS
    ========================================================================== */
 
-.collection-track {
+.collection-grid {
   display: flex;
-  gap: 2.5rem;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  padding: 0.5rem 0.25rem;
-}
-.collection-track::-webkit-scrollbar {
-  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2.75rem 2.25rem;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-.carousel-arrow {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+.collection-item {
+  width: 190px;
+  text-decoration: none;
+  text-align: center;
   flex-shrink: 0;
-  color: var(--fg);
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
 }
-.carousel-arrow:hover {
-  background: var(--fg);
-  color: #fff;
+
+.collection-item p {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--fg);
 }
 
 .collection-circle {
@@ -844,16 +834,20 @@ html[lang="ar"] .font-menu {
   margin: 0 auto 1rem;
   background: var(--primary-lt);
 }
-.collection-item {
-  width: 190px;
-}
+
 @media (max-width: 640px) {
+  .collection-grid {
+    gap: 2rem 1.25rem;
+  }
+  .collection-item {
+    width: 128px;
+  }
   .collection-circle {
     width: 128px;
     height: 128px;
   }
-  .collection-item {
-    width: 128px;
+  .collection-item p {
+    font-size: 0.95rem;
   }
 }
 
@@ -4983,31 +4977,6 @@ body:has(.chub-reference-title-ar) .chub-hero {
   text-align: center;
 }
 
-body:has(.chub-reference-title-ar) .chub-hero::before,
-body:has(.chub-reference-title-ar) .chub-hero::after {
-  position: absolute;
-  content: "";
-  pointer-events: none;
-}
-
-body:has(.chub-reference-title-ar) .chub-hero::before {
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(247, 245, 237, 0.33),
-      transparent 22% 78%,
-      rgba(247, 245, 237, 0.27)
-    ),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 70%);
-  mix-blend-mode: screen;
-}
-
-body:has(.chub-reference-title-ar) .chub-hero::after {
-  inset: 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-}
-
 body:has(.chub-reference-title-ar) .chub-hero-text {
   z-index: 1;
   display: flex;
@@ -5023,7 +4992,6 @@ body:has(.chub-reference-title-ar) .chub-reference-title {
 
 body:has(.chub-reference-title-ar) .chub-reference-title-ar {
   font-family: "ThamanyahSerifDisplay", serif;
-  font-size: clamp(4.75rem, 10.9vw, 9rem);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.055em;
@@ -5069,19 +5037,10 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
   line-height: 1.1;
 }
 
-body:has(.chub-reference-title-ar) .chub-grid {
-  padding-top: 0.5rem;
-}
-
 @media (max-width: 600px) {
   body:has(.chub-reference-title-ar) .chub-hero {
     min-height: min(650px, calc(100svh - var(--nav-h)));
     padding: 5rem 0.8rem 3.5rem;
-  }
-
-  body:has(.chub-reference-title-ar) .chub-reference-title-ar {
-    font-size: clamp(3.4rem, 16vw, 5.8rem);
-    line-height: 0.94;
   }
 
   .chub-arabic-title-line {
@@ -5090,15 +5049,6 @@ body:has(.chub-reference-title-ar) .chub-grid {
 
   .chub-arabic-title-line-last {
     padding-inline-start: 1.8rem;
-  }
-
-  body:has(.chub-reference-title-ar) .chub-sub-ar {
-    margin-top: 2rem;
-    font-size: 1.2rem;
-  }
-
-  body:has(.chub-reference-title-ar) .chub-hero::after {
-    inset: 0.75rem;
   }
 }
 
@@ -6102,6 +6052,16 @@ body:has(.chub-page) .chub-hero h1 {
   letter-spacing: -0.055em;
 }
 
+/* .chub-hero h1 sets font-style: italic as its base style for the
+   English headline's "Unique" treatment. That selector also matches the
+   Arabic h1 (it's just "any h1 inside .chub-hero"), and Arabic has no
+   real italic form — browsers fake it with a slant, which is why it
+   looked off. This is deliberately specific enough to win regardless of
+   where it sits in the file. */
+body:has(.chub-page) .chub-hero h1.chub-reference-title-ar {
+  font-style: normal;
+}
+
 body:has(.chub-page) .chub-sub {
   max-width: 14rem;
   margin: 1.6rem auto 0;
@@ -6109,6 +6069,19 @@ body:has(.chub-page) .chub-sub {
   font-size: clamp(0.92rem, 1.15vw, 1.08rem);
   line-height: 1.15;
   text-transform: lowercase;
+}
+
+/* Higher specificity than the generic .chub-sub rule above on purpose —
+   that rule's `font-family: var(--font-body)` was silently winning over
+   the Thamania assignment further up the file and the narrow max-width
+   was wrapping this sentence awkwardly. */
+body:has(.chub-page) .chub-sub.chub-sub-ar {
+  max-width: 30rem;
+  margin: clamp(1.8rem, 4vw, 3rem) auto 0;
+  font-family: "ThamanyahSerifText", serif;
+  font-size: clamp(1.15rem, 2.1vw, 1.6rem);
+  line-height: 1.35;
+  text-transform: none;
 }
 
 body:has(.chub-page) .chub-grid {
@@ -7726,24 +7699,6 @@ body:has(.chub-page) .chub-card-arrow {
 
 .digital-pdp-description {
   margin-top: auto;
-}
-
-.collection-item-arrow {
-  color: var(--muted);
-  font-family: var(--font-menu);
-  font-size: 0.9em;
-  transition:
-    color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.collection-item:hover .collection-item-arrow {
-  color: var(--accent-warm);
-  transform: translateX(0.15rem);
-}
-
-[dir="rtl"] .collection-item:hover .collection-item-arrow {
-  transform: translateX(-0.15rem);
 }
 
 .digital-checkout-layout {

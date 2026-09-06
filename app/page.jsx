@@ -2,120 +2,66 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { fetchStorefrontProducts } from "@/lib/storefront-products";
 import { fetchFeedbackPhotos } from "@/lib/feedback";
+import { fetchStorefrontCategories } from "@/lib/categories";
 import ProductCard from "@/components/ProductCard";
 import FeedbackSection from "@/components/FeedbackSection";
 
-const collectionKeys = [
-  { key: "collectionNotebooks", href: "/notepads", img: "/images/p6.webp" },
-  { key: "collectionPlanners", href: "/planners", img: "/images/p4.jpg" },
-  { key: "collectionMemopads", href: "/notepads", img: "/images/p3.webp" },
-  { key: "collectionStickers", href: "/stickers", img: "/images/p2.jpg" },
+// Shown only if the categories table is empty or hasn't been given photos
+// yet, so the homepage never renders a blank section.
+const FALLBACK_COLLECTIONS = [
+  { id: "notebooks", name_en: "Notebooks", name_ar: "دفاتر", slug: "notebooks", image_url: "/images/p6.webp" },
+  { id: "planners", name_en: "Planners & Calendars", name_ar: "مخططات وتقاويم", slug: "planners", image_url: "/images/p4.jpg" },
+  { id: "memopads", name_en: "Memopads", name_ar: "ميمو باد", slug: "memopads", image_url: "/images/p3.webp" },
+  { id: "stickers", name_en: "Stickers", name_ar: "ملصقات", slug: "stickers", image_url: "/images/p2.jpg" },
 ];
 
-function CollectionCarousel() {
-  const trackRef = useRef(null);
-  const { lang, t } = useLanguage();
+function CollectionsGrid() {
+  const { lang } = useLanguage();
   const isAr = lang === "ar";
-  const scrollBy = (dir) =>
-    trackRef.current?.scrollBy({
-      left: (isAr ? -dir : dir) * 280,
-      behavior: "smooth",
-    });
+  const [categories, setCategories] = useState(null);
 
-  const ArrowIcon = ({ direction }) => (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.35"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {direction === "left" ? (
-        <>
-          <path d="M19 12H5" />
-          <path d="m12 19-7-7 7-7" />
-        </>
-      ) : (
-        <>
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </>
-      )}
-    </svg>
-  );
+  useEffect(() => {
+    let isCurrent = true;
+    fetchStorefrontCategories()
+      .then((data) => {
+        if (isCurrent) setCategories(data?.length ? data : FALLBACK_COLLECTIONS);
+      })
+      .catch(() => {
+        if (isCurrent) setCategories(FALLBACK_COLLECTIONS);
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  const items = categories || [];
 
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "1rem",
-        maxWidth: "1200px",
-        margin: "0 auto",
-      }}
-    >
-      <button
-        className="carousel-arrow"
-        onClick={() => scrollBy(-1)}
-        aria-label="Previous"
-      >
-        <ArrowIcon direction="left" />
-      </button>
-
-      <div
-        ref={trackRef}
-        className="collection-track"
-        dir={isAr ? "rtl" : "ltr"}
-        style={{ flex: 1 }}
-      >
-        {collectionKeys.map((c) => (
-          <Link
-            key={c.key}
-            href={c.href}
-            className="collection-item"
-            style={{
-              textDecoration: "none",
-              flexShrink: 0,
-              textAlign: "center",
-            }}
-          >
-            <div className="collection-circle">
-              <Image
-                src={c.img}
-                alt={c.key}
-                fill
-                sizes="190px"
-                style={{ objectFit: "cover" }}
-              />
-            </div>
-            <p
-              className={isAr ? "font-arabic-body" : "font-body"}
-              style={{ fontSize: "1.15rem", color: "var(--fg)" }}
-            >
-              {t(c.key)}{" "}
-              <span className="collection-item-arrow" aria-hidden="true">
-                {isAr ? "←" : "→"}
-              </span>
-            </p>
-          </Link>
-        ))}
-      </div>
-
-      <button
-        className="carousel-arrow"
-        onClick={() => scrollBy(1)}
-        aria-label="Next"
-      >
-        <ArrowIcon direction="right" />
-      </button>
+    <div className="collection-grid">
+      {items.map((c) => (
+        <Link
+          key={c.id}
+          href={`/collections/${c.slug}`}
+          className="collection-item"
+        >
+          <div className="collection-circle">
+            <Image
+              src={c.image_url || "/images/p6.webp"}
+              alt={isAr ? c.name_ar : c.name_en}
+              fill
+              sizes="190px"
+              style={{ objectFit: "cover" }}
+            />
+          </div>
+          <p className={isAr ? "font-arabic-body" : "font-body"}>
+            {isAr ? c.name_ar : c.name_en}
+          </p>
+        </Link>
+      ))}
     </div>
   );
 }
@@ -247,7 +193,7 @@ export default function Home() {
         >
           {t("collectionsHeading")}
         </h2>
-        <CollectionCarousel />
+        <CollectionsGrid />
       </section>
 
       {/* ── PROMO SPLIT ── */}

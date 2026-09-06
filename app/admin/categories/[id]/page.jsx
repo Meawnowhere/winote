@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase-server";
 import { redirect, notFound } from "next/navigation";
+import ImageUploadPicker from "@/components/admin/ImageUploadPicker";
 
 async function updateCategory(id, formData) {
   "use server";
@@ -17,6 +18,21 @@ async function updateCategory(id, formData) {
     .eq("id", id);
 
   if (error) throw new Error(error.message);
+
+  const image = formData.getAll("image").find((f) => f instanceof File && f.size > 0);
+  if (image) {
+    const ext = image.name.split(".").pop();
+    const path = `categories/${id}-${Date.now()}.${ext}`;
+    const { error: uploadError } = await supabase.storage
+      .from("product-images")
+      .upload(path, image);
+    if (!uploadError) {
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("product-images").getPublicUrl(path);
+      await supabase.from("categories").update({ image_url: publicUrl }).eq("id", id);
+    }
+  }
 
   redirect("/admin/categories");
 }
@@ -43,7 +59,7 @@ export default async function EditCategoryPage({ params }) {
 
   const { data: category } = await supabase
     .from("categories")
-    .select("id, name_en, name_ar, slug, products(count)")
+    .select("id, name_en, name_ar, slug, image_url, products(count)")
     .eq("id", id)
     .single();
 
@@ -74,6 +90,30 @@ export default async function EditCategoryPage({ params }) {
             dir="rtl"
             defaultValue={category.name_ar}
             required
+          />
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          {category.image_url && (
+            <img
+              src={category.image_url}
+              alt=""
+              style={{
+                width: "4.5rem",
+                height: "4.5rem",
+                borderRadius: "50%",
+                objectFit: "cover",
+                marginBottom: "0.6rem",
+                display: "block",
+              }}
+            />
+          )}
+          <ImageUploadPicker
+            name="image"
+            label={
+              category.image_url
+                ? "Replace photo (shown on the homepage)"
+                : "Photo (shown on the homepage)"
+            }
           />
         </div>
         <button
