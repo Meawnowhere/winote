@@ -16,6 +16,7 @@ const labels = {
   digital: { en: "Digital downloads", ar: "التحميلات الرقمية" },
   feedback: { en: "Feedback photos", ar: "صور العملاء" },
   threadColors: { en: "Thread colors", ar: "ألوان الخيط" },
+  siteImages: { en: "Landing page images", ar: "صور الصفحة الرئيسية" },
   signout: { en: "Sign out", ar: "تسجيل الخروج" },
 };
 
@@ -27,6 +28,7 @@ const links = [
   { href: "/admin/bundles", key: "bundles" },
   { href: "/admin/digital-downloads", key: "digital" },
   { href: "/admin/thread-colors", key: "threadColors" },
+  { href: "/admin/site-images", key: "siteImages" },
   { href: "/admin/feedback", key: "feedback" },
 ];
 

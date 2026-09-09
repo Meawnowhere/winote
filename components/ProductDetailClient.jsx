@@ -38,34 +38,32 @@ export default function ProductDetailClient({ product, suggestion }) {
       : ` — Color ${selectedColorName.en}`
     : "";
 
+  // Include the chosen color in the cart line's id. Without this, picking
+  // one color then coming back and picking a different one collapsed into
+  // the same cart row (same product id), so the quantity went up but the
+  // color shown/shipped stayed whatever was picked first — the customer's
+  // actual choice silently disappeared. Each color now gets its own line.
+  const variantId = selectedColorName
+    ? `${product.id}-${selectedColorName.en.toLowerCase().replace(/\s+/g, "-")}`
+    : product.id;
+
+  const buildCartEntry = () => ({
+    id: variantId,
+    type: "product",
+    name_en: `${product.name_en}${selectedColorName ? ` — Color ${selectedColorName.en}` : ""}`,
+    name_ar: `${product.name_ar}${selectedColorName ? ` — اللون ${selectedColorName.ar}` : ""}`,
+    price: Number(product.price),
+    image: productImages[0],
+  });
+
   const handleAddToCart = () => {
-    addItem(
-      {
-        id: product.id,
-        type: "product",
-        name_en: `${product.name_en}${selectedColorName ? ` — Color ${selectedColorName.en}` : ""}`,
-        name_ar: `${product.name_ar}${selectedColorName ? ` — اللون ${selectedColorName.ar}` : ""}`,
-        price: Number(product.price),
-        image: productImages[0],
-      },
-      quantity,
-    );
+    addItem(buildCartEntry(), quantity);
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   };
 
   const handleBuyNow = () => {
-    addItem(
-      {
-        id: product.id,
-        type: "product",
-        name_en: `${product.name_en}${selectedColorName ? ` — Color ${selectedColorName.en}` : ""}`,
-        name_ar: `${product.name_ar}${selectedColorName ? ` — اللون ${selectedColorName.ar}` : ""}`,
-        price: Number(product.price),
-        image: productImages[0],
-      },
-      quantity,
-    );
+    addItem(buildCartEntry(), quantity);
     router.push("/checkout");
   };
 

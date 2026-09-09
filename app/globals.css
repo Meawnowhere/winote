@@ -132,6 +132,12 @@
   --footer-bg: #e5e7ed; /* footer background */
   --badge: #e0473b; /* cart count badge */
 
+  /* Homepage hero panel — matches the footer's color exactly, per request,
+     instead of a separate invented tone. */
+  --nav-hero-bg: #e7e9f0;
+  --nav-hero-fg: #14151a;
+  --nav-hero-accent: #64729a;
+
   /* ---- swatch dots ---- */
   --swatch-red: #cf4a3c;
   --swatch-navy: #33415c;
@@ -260,6 +266,35 @@ html[lang="ar"] .font-menu {
   background: var(--bg);
   border-bottom: 1px solid #000;
   z-index: 1000;
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease;
+}
+
+/* Homepage-only "hero" state: transparent bar sitting over the hero, so
+   the hero's own color/photo shows through with no visible bar at all.
+   A very small scroll (see Navbar.jsx) removes this class and the navbar
+   fades to the normal solid-white bar. */
+.navbar.navbar-hero {
+  background: transparent;
+  border-bottom-color: transparent;
+  color: var(--nav-hero-fg);
+}
+.navbar.navbar-hero .nav-link,
+.navbar.navbar-hero .lang-toggle .lang-option,
+.navbar.navbar-hero .icon-btn,
+.navbar.navbar-hero .mobile-menu-btn,
+.navbar.navbar-hero .winote-logo-fallback {
+  color: var(--nav-hero-fg);
+}
+.navbar.navbar-hero .lang-toggle .lang-option.active {
+  color: var(--nav-hero-accent);
+  border-bottom-color: var(--nav-hero-accent);
+}
+.navbar.navbar-hero .icon-btn:hover,
+.navbar.navbar-hero .icon-btn:focus-visible {
+  color: var(--nav-hero-accent);
 }
 
 .navbar-inner {
@@ -269,15 +304,31 @@ html[lang="ar"] .font-menu {
   padding: 0 2rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 1rem;
   position: relative;
 }
 
+/* The logo is pinned absolute-left (see .navbar-logo-link) and taken out
+   of flex flow, so the remaining flow child (search/cart/menu) sits at
+   the flex-start edge — which is the left in English and the right in
+   Arabic. In English that's the same corner as the logo, so it needs
+   extra left padding to clear it; in Arabic the flex-start edge is the
+   right, away from the logo, so no adjustment is needed there. */
+.navbar[dir="ltr"] .navbar-inner {
+  padding-left: 13rem;
+}
+
 .navbar-logo-link {
-  flex-shrink: 0;
+  /* Pinned to the true left edge in both languages — it should never
+     swap sides the way the search/cart/hamburger cluster does. */
+  position: absolute;
+  left: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   text-decoration: none;
+  z-index: 2;
 }
 
 .nav-desktop-only {
@@ -496,7 +547,20 @@ html[lang="ar"] .font-menu {
   color: var(--fg);
 }
 
-@media (max-width: 900px) {
+/* Between the true mobile breakpoint and full desktop width, the seven
+   nav links can get close to the logo/controls before there's room to
+   drop to the hamburger. Shrinking gap/font here keeps everything from
+   ever overlapping instead of just hiding the symptom at one width. */
+@media (max-width: 1320px) {
+  .nav-links {
+    gap: 1.35rem;
+  }
+  .nav-link {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 1180px) {
   .nav-desktop-only {
     display: none;
   }
@@ -505,6 +569,31 @@ html[lang="ar"] .font-menu {
   }
   .navbar-inner {
     padding: 0 1.1rem;
+  }
+  .navbar[dir="ltr"] .navbar-inner {
+    padding-left: 9.5rem;
+  }
+  .navbar-logo-link {
+    left: 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-inner {
+    padding: 0 0.75rem;
+    gap: 0.5rem;
+  }
+  .navbar[dir="ltr"] .navbar-inner {
+    padding-left: 7.5rem;
+  }
+  .navbar-logo-link {
+    left: 0.75rem;
+  }
+  .winote-logo {
+    max-width: 110px;
+  }
+  .nav-mobile-controls {
+    gap: 0.1rem;
   }
 }
 
@@ -2110,12 +2199,114 @@ html[lang="ar"] .admin-nav-link {
   .hero-section {
     grid-template-columns: 1fr !important;
   }
-  .promo-split {
-    grid-template-columns: 1fr !important;
+}
+
+/* ── Homepage hero: color panel + crossfading image, sitting under the
+   transparent navbar (see .navbar-hero) ── */
+.hero-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100svh;
+  margin-top: calc(-1 * var(--nav-h)); /* pull up behind the fixed navbar */
+  background: var(--nav-hero-bg);
+  overflow: hidden;
+}
+.hero-split-ar {
+  direction: rtl;
+}
+.hero-split-copy {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: calc(var(--nav-h) + 3rem) 4.5rem 3rem;
+  color: var(--nav-hero-fg);
+}
+.hero-split-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.78rem;
+  color: var(--nav-hero-accent);
+  margin-bottom: 1.25rem;
+}
+.hero-split-copy h1 {
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  line-height: 1.2;
+  margin-bottom: 1.25rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.hero-split-copy p {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--nav-hero-fg);
+  opacity: 0.78;
+  max-width: 30rem;
+  margin-bottom: 2.25rem;
+  overflow-wrap: break-word;
+}
+.hero-split-cta {
+  display: inline-block;
+  border: 1.5px solid var(--nav-hero-fg);
+  color: var(--nav-hero-fg);
+  padding: 1rem 2.6rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.hero-split-cta:hover {
+  background: var(--nav-hero-fg);
+  color: var(--nav-hero-bg);
+}
+.hero-split-media {
+  order: 2;
+  position: relative;
+  min-width: 0;
+  min-height: 320px;
+}
+.hero-fade-stack {
+  position: absolute;
+  inset: 0;
+}
+.hero-fade-img {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.hero-fade-img.active {
+  opacity: 1;
+}
+.hero-fade-empty {
+  background: var(--nav-hero-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-fade-img {
+    transition: none;
   }
-  .hero-full {
-    height: 46vh !important;
-    min-height: 340px !important;
+}
+
+@media (max-width: 900px) {
+  .hero-split {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .hero-split-media {
+    order: 1;
+    min-height: 52vh;
+  }
+  .hero-split-copy {
+    order: 2;
+    padding: 3rem 1.5rem;
+    align-items: center;
+    text-align: center;
+  }
+  .hero-split-copy p {
+    max-width: none;
   }
 }
 
@@ -3459,8 +3650,14 @@ html[lang="ar"] .admin-nav-link {
   line-height: 1.6;
 }
 .nbc-error {
-  color: #c0392b;
+  color: #8f2c22;
+  background: #fbeae8;
+  border: 1px solid #f0b8b1;
+  border-radius: 0.5rem;
   font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.5;
+  padding: 0.7rem 0.9rem;
   margin-top: 0.6rem;
 }
 
@@ -5410,8 +5607,12 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
 
 .custom-error {
   margin-top: 0.7rem;
-  color: #b64036;
-  font: 0.75rem var(--font-menu);
+  padding: 0.7rem 0.9rem;
+  color: #8f2c22;
+  background: #fbeae8;
+  border: 1px solid #f0b8b1;
+  border-radius: 0.5rem;
+  font: 500 0.78rem/1.5 var(--font-menu);
 }
 
 .custom-segmented {
@@ -5533,13 +5734,11 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
 }
 
 .custom-mockup-bookmark {
-  /* The tassel hangs above the card itself, so this variant gets a
-     taller stage with the card pinned toward the bottom — leaving
-     open air above it for the tassel instead of getting clipped by
-     this container's overflow:hidden. */
-  min-height: 30rem;
-  align-items: flex-end;
-  padding-bottom: 1.75rem;
+  /* The tassel now hangs down from the punched hole over the card face,
+     so it no longer needs extra open air above — just a small buffer
+     so the loop isn't flush against this container's overflow:hidden. */
+  min-height: 28rem;
+  align-items: center;
 }
 
 .custom-mockup::before {
@@ -5662,12 +5861,32 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
   overflow: hidden;
 }
 
+.custom-bookmark-hole {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  z-index: 1;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: rgba(40, 34, 26, 0.28);
+  box-shadow:
+    inset 0 0.04rem 0.1rem rgba(0, 0, 0, 0.4),
+    0 0.03rem 0 rgba(255, 255, 255, 0.5);
+}
+
 .custom-bookmark-tassel {
   position: absolute;
-  top: -4.6rem;
+  /* Lines the loop up with .custom-bookmark-hole above, then hangs
+     straight down over the card face — the natural direction gravity
+     would pull a real tassel, rather than floating above the card. If
+     the loop doesn't sit exactly on the hole once you see it live,
+     nudge this and the hole's `top` together. */
+  top: 0.15rem;
   left: 50%;
   z-index: 2;
-  width: 2.6rem;
+  width: 2.1rem;
   transform: translateX(-50%);
   filter: drop-shadow(0 0.3rem 0.4rem rgba(52, 44, 32, 0.25));
   pointer-events: none;
@@ -5986,7 +6205,7 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
   }
 
   .custom-mockup-bookmark {
-    min-height: 29rem;
+    min-height: 26rem;
   }
 
   .custom-build-card {

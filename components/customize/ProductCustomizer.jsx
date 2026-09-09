@@ -174,8 +174,8 @@ export default function ProductCustomizer({ productKey, threadColors }) {
         ? "ارفع صورة واضحة، وسنضبطها على المنتج تلقائياً."
         : "Upload a clear image and we’ll fit it to the product automatically.",
       imageError: isAr
-        ? "الرجاء اختيار ملف صورة أقل من 8 ميغا."
-        : "Please choose an image file under 8MB.",
+        ? "تعذّر رفع الصورة. الرجاء اختيار صورة أقل من 8 ميغابايت، أو أرسلها إلى بريدنا winote03@gmail.com وسنضيفها لطلبك."
+        : "Couldn't upload that image. Please choose one under 8MB, or email it to us at winote03@gmail.com and we'll add it to your order.",
       noThread: isAr ? "بدون خيط" : "Without thread",
       withThread: isAr ? "مع خيط" : "With thread",
       color: isAr ? "اللون" : "Color",

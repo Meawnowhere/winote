@@ -7,17 +7,57 @@ import { useLanguage } from "@/context/LanguageContext";
 import { fetchStorefrontProducts } from "@/lib/storefront-products";
 import { fetchFeedbackPhotos } from "@/lib/feedback";
 import { fetchStorefrontCategories } from "@/lib/categories";
+import { fetchSiteImages } from "@/lib/site-images";
 import ProductCard from "@/components/ProductCard";
 import FeedbackSection from "@/components/FeedbackSection";
 
 // Shown only if the categories table is empty or hasn't been given photos
 // yet, so the homepage never renders a blank section.
 const FALLBACK_COLLECTIONS = [
-  { id: "notebooks", name_en: "Notebooks", name_ar: "دفاتر", slug: "notebooks", image_url: "/images/p6.webp" },
-  { id: "planners", name_en: "Planners & Calendars", name_ar: "مخططات وتقاويم", slug: "planners", image_url: "/images/p4.jpg" },
+  { id: "notebooks", name_en: "Notebooks", name_ar: "دفاتر", slug: "notebooks", image_url: "/images/p7a.jpg" },
+  { id: "planners", name_en: "Planners & Calendars", name_ar: "مخططات وتقاويم", slug: "planners", image_url: "/images/p1.jpg" },
   { id: "memopads", name_en: "Memopads", name_ar: "ميمو باد", slug: "memopads", image_url: "/images/p3.webp" },
   { id: "stickers", name_en: "Stickers", name_ar: "ملصقات", slug: "stickers", image_url: "/images/p2.jpg" },
 ];
+
+// Homepage hero images crossfade through whatever the admin has uploaded
+// at /admin/site-images (keys: hero, hero_2, hero_3). Nothing here is
+// hardcoded to a specific file in /public/images — that was pulling in
+// old/unwanted photos the admin thought were long gone from the project.
+// With nothing configured yet, the panel just shows as a plain color
+// instead of guessing at a photo.
+function HeroFade({ images }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (images.length <= 1) return;
+    const id = setInterval(() => {
+      setIndex((i) => (i + 1) % images.length);
+    }, 4500);
+    return () => clearInterval(id);
+  }, [images.length]);
+
+  if (!images.length) {
+    return <div className="hero-fade-stack hero-fade-empty" aria-hidden="true" />;
+  }
+
+  return (
+    <div className="hero-fade-stack">
+      {images.map((src, i) => (
+        <Image
+          key={src}
+          src={src}
+          alt=""
+          fill
+          priority={i === 0}
+          sizes="(max-width: 900px) 100vw, 50vw"
+          className={`hero-fade-img${i === index ? " active" : ""}`}
+          style={{ objectFit: "cover" }}
+        />
+      ))}
+    </div>
+  );
+}
 
 function CollectionsGrid() {
   const { lang } = useLanguage();
@@ -91,6 +131,41 @@ export default function Home() {
   const [storefrontProducts, setStorefrontProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [feedbackPhotos, setFeedbackPhotos] = useState(undefined);
+  const [siteImages, setSiteImages] = useState({});
+  const [folderHeroImages, setFolderHeroImages] = useState(null); // null = not checked yet
+
+  // Photos dropped straight into /public/images/hero take priority; the
+  // admin-managed site-images photos are only used if that folder is empty.
+  useEffect(() => {
+    let isCurrent = true;
+    fetch("/api/hero-images")
+      .then((res) => res.json())
+      .then((data) => {
+        if (isCurrent) setFolderHeroImages(data?.images || []);
+      })
+      .catch(() => {
+        if (isCurrent) setFolderHeroImages([]);
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    fetchSiteImages()
+      .then((images) => {
+        if (isCurrent) setSiteImages(images);
+      })
+      .catch(() => {
+        if (isCurrent) setSiteImages({});
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
 
   useEffect(() => {
     let isCurrent = true;
@@ -134,50 +209,40 @@ export default function Home() {
 
   return (
     <main dir={isAr ? "rtl" : "ltr"}>
-      {/* ── HERO ── */}
-      <section
-        className="hero-full"
-        style={{
-          position: "relative",
-          height: "78vh",
-          minHeight: "460px",
-          opacity: 0.8,
-        }}
-      >
-        <Image
-          src="/images/p7.jpg"
-          alt="Winote stationery flatlay"
-          fill
-          sizes="100vw"
-          style={{ objectFit: "cover" }}
-          priority
-        />
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "linear-gradient(to top, rgba(0,0,0,0.35), rgba(0,0,0,0) 45%)",
-          }}
-        />
-        <Link
-          href="/shop"
-          className={isAr ? "font-arabic-body" : "font-body"}
-          style={{
-            position: "absolute",
-            [isAr ? "right" : "left"]: "2.5rem",
-            bottom: "5.5rem",
-            background: "#fff",
-            color: "var(--fg)",
-            border: "2px solid #000",
-            padding: "1.05rem 3rem",
-            borderRadius: "999px",
-            fontSize: "1.15rem",
-            textDecoration: "none",
-          }}
-        >
-          {t("heroButton")}
-        </Link>
+      {/* ── HERO ── a color panel (matching the navbar while at the top of
+          this page) beside a slowly crossfading image stack. */}
+      <section className={`hero-split ${isAr ? "hero-split-ar" : ""}`}>
+        <div className="hero-split-copy">
+          <p className="hero-split-eyebrow">
+            {isAr ? "وينوت" : "Winote"}
+          </p>
+          <h1 className={isAr ? "font-arabic-heading" : "font-heading"}>
+            {isAr ? (
+              <>عُد إلى ذاتك.</>
+            ) : (
+              <>Come back to yourself.</>
+            )}
+          </h1>
+          <p className={isAr ? "font-arabic-body" : "font-body"}>
+            {isAr
+              ? "خطط أيامك حول ما تحتاجه فعلاً، لا فقط حول ما عليك إنجازه."
+              : "Plan your days around what you need — not just what you need to get done."}
+          </p>
+          <Link href="/shop" className="hero-split-cta">
+            {t("heroButton")}
+          </Link>
+        </div>
+        <div className="hero-split-media">
+          <HeroFade
+            images={
+              folderHeroImages && folderHeroImages.length
+                ? folderHeroImages
+                : [siteImages.hero, siteImages.hero_2, siteImages.hero_3].filter(
+                    Boolean,
+                  )
+            }
+          />
+        </div>
       </section>
 
       {/* ── SHOP BY COLLECTIONS ── */}
@@ -194,98 +259,6 @@ export default function Home() {
           {t("collectionsHeading")}
         </h2>
         <CollectionsGrid />
-      </section>
-
-      {/* ── PROMO SPLIT ── */}
-      <section
-        className="promo-split"
-        style={{
-          display: "grid",
-          gridTemplateColumns: isAr ? "1fr 1fr" : "1fr 1fr",
-          minHeight: "520px",
-        }}
-      >
-        <div
-          className="section-pad"
-          style={{
-            background: "var(--lavender)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: isAr ? "flex-end" : "flex-start",
-            textAlign: isAr ? "right" : "left",
-            justifyContent: "center",
-            padding: "4rem",
-            order: isAr ? 2 : 1,
-          }}
-        >
-          <h3
-            className={isAr ? "font-arabic-heading" : "font-heading"}
-            style={{
-              fontSize: "clamp(2rem, 3.5vw, 2.8rem)",
-              lineHeight: 1.15,
-              color: "var(--fg)",
-              marginBottom: "1.5rem",
-            }}
-          >
-            {t("promoLine1")}
-            <br />
-            {t("promoLine2")}
-          </h3>
-          <svg
-            className="squiggle"
-            width="200"
-            height="20"
-            viewBox="0 0 200 20"
-            fill="none"
-            style={{ marginBottom: "1.5rem" }}
-          >
-            <path
-              d="M2 10 Q 20 -4, 38 10 T 74 10 T 110 10 T 146 10 T 182 10"
-              stroke="currentColor"
-              strokeWidth="1.4"
-            />
-          </svg>
-          <p
-            className={isAr ? "font-arabic-body" : "font-body"}
-            style={{
-              fontSize: "1.15rem",
-              color: "var(--fg)",
-              marginBottom: "2rem",
-            }}
-          >
-            {t("promoText")}
-          </p>
-          <Link
-            href="/shop"
-            className={isAr ? "font-arabic-body" : "font-body"}
-            style={{
-              border: "2px solid #000",
-              color: "var(--fg)",
-              padding: "1rem 2.7rem",
-              borderRadius: "999px",
-              width: "fit-content",
-              fontSize: "1.1rem",
-              textDecoration: "none",
-            }}
-          >
-            {t("promoButton")}
-          </Link>
-        </div>
-        <div
-          style={{
-            position: "relative",
-            minHeight: "320px",
-            order: isAr ? 1 : 2,
-          }}
-        >
-          <Image
-            src="/images/p1.jpg"
-            alt="Snoopy mini notebook and stickers"
-            fill
-            sizes="(max-width: 768px) 100vw, 50vw"
-            style={{ objectFit: "cover" }}
-          />
-        </div>
       </section>
 
       {/* ── BEST SELLERS ── */}

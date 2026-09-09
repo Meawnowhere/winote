@@ -190,18 +190,15 @@ export default function NotebookCustomizer() {
   const handleCoverImage = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    const tooLargeOrInvalid = isAr
+      ? "تعذّر رفع الصورة. الرجاء اختيار صورة أقل من 8 ميغابايت، أو أرسلها إلى بريدنا winote03@gmail.com وسنضيفها لطلبك."
+      : "Couldn't upload that image. Please choose one under 8MB, or email it to us at winote03@gmail.com and we'll add it to your order.";
     if (!file.type.startsWith("image/")) {
-      setImageError(
-        isAr ? "الرجاء اختيار ملف صورة." : "Please choose an image file.",
-      );
+      setImageError(tooLargeOrInvalid);
       return;
     }
     if (file.size > 8 * 1024 * 1024) {
-      setImageError(
-        isAr
-          ? "الصورة كبيرة جداً (الحد 8 ميغا)."
-          : "Image is too large (8MB max).",
-      );
+      setImageError(tooLargeOrInvalid);
       return;
     }
     setImageError("");
@@ -214,11 +211,7 @@ export default function NotebookCustomizer() {
       setUploadedCoverUrl(publicUrl);
     } catch (err) {
       console.error("NotebookCustomizer: cover upload failed", err);
-      setImageError(
-        isAr
-          ? "تعذّر رفع الصورة، حاول مجدداً."
-          : "Couldn't upload the image, please try again.",
-      );
+      setImageError(tooLargeOrInvalid);
     } finally {
       setCoverUploading(false);
     }

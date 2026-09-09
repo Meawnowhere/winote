@@ -51,6 +51,7 @@ function BookmarkMockup({ image, threadMode, threadColor, imageLabel }) {
             alt={imageLabel}
           />
         </div>
+        <span className="custom-bookmark-hole" />
         {threadMode === "with" && (
           <span className="custom-bookmark-tassel">
             <BookmarkTassel color={threadColor} />

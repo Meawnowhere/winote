@@ -2,10 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { collectionMeta } from "@/lib/catalog";
+import { fetchStorefrontCategories } from "@/lib/categories";
 
-const collectionImages = {
+// Used only as a last resort — for any collection slug that doesn't have
+// a matching category (with a photo) in the database yet, so this page
+// never shows a blank image.
+const FALLBACK_IMAGES = {
   notebooks: "/images/p1.jpg",
   planners: "/images/p4.jpg",
   stickers: "/images/p7.jpg",
@@ -16,6 +21,31 @@ const collectionImages = {
 export default function CollectionsPage() {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
+
+  // Same source as the homepage's "shop by collections" section, so a
+  // photo set once in Admin → Categories shows up identically on both
+  // pages instead of each page having its own hardcoded picture.
+  const [imagesBySlug, setImagesBySlug] = useState({});
+
+  useEffect(() => {
+    let isCurrent = true;
+    fetchStorefrontCategories()
+      .then((categories) => {
+        if (!isCurrent) return;
+        const map = Object.fromEntries(
+          categories
+            .filter((c) => c.image_url)
+            .map((c) => [c.slug, c.image_url]),
+        );
+        setImagesBySlug(map);
+      })
+      .catch(() => {
+        if (isCurrent) setImagesBySlug({});
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
 
   return (
     <main className="catalog-page" dir={isAr ? "rtl" : "ltr"}>
@@ -37,7 +67,7 @@ export default function CollectionsPage() {
           >
             <div className="collection-directory-image">
               <Image
-                src={collectionImages[slug]}
+                src={imagesBySlug[slug] || FALLBACK_IMAGES[slug] || "/images/p6.webp"}
                 alt=""
                 fill
                 sizes="(max-width: 640px) 50vw, 20vw"

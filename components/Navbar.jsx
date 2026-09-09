@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
@@ -100,10 +100,10 @@ export function Logo({ height = 60 }) {
   if (broken) {
     return (
       <span
-        className="font-heading"
+        className="font-heading winote-logo-fallback"
         style={{
           fontSize: `${height * 0.62}px`,
-          color: "var(--fg)",
+          color: "inherit",
           letterSpacing: "0.01em",
         }}
       >
@@ -128,6 +128,25 @@ export default function Navbar() {
   const { lang, setLang, t } = useLanguage();
   const isAr = lang === "ar";
   const router = useRouter();
+  const pathname = usePathname();
+
+  // On the homepage the navbar starts fully transparent (the hero shows
+  // straight through it), and switches to the normal solid-white bar as
+  // soon as the page is scrolled even slightly — everywhere else it's
+  // just the normal navbar.
+  const isHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!isHome) {
+      setScrolled(true);
+      return;
+    }
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome]);
+  const heroTheme = isHome && !scrolled;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null); // desktop hover dropdown
@@ -233,7 +252,7 @@ export default function Navbar() {
   // close the drawer automatically if the viewport grows past the mobile
   // breakpoint (e.g. rotating a tablet, or resizing a browser window)
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 901px)");
+    const mq = window.matchMedia("(min-width: 1181px)");
     const handleChange = (e) => {
       if (e.matches) {
         setMenuOpen(false);
@@ -269,7 +288,10 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="navbar font-menu" dir={isAr ? "rtl" : "ltr"}>
+      <nav
+        className={`navbar font-menu${heroTheme ? " navbar-hero" : ""}`}
+        dir={isAr ? "rtl" : "ltr"}
+      >
         <div className="navbar-inner">
           {/* Logo */}
           <Link href="/" className="navbar-logo-link" aria-label="Winote home">
@@ -482,9 +504,11 @@ export default function Navbar() {
       {menuOpen && (
         <div className="mobile-drawer-backdrop" onClick={closeDrawer} />
       )}
+      {/* Arabic drawer opens from the right; English drawer opens from the
+          left (".drawer-left" is applied for English/LTR only). */}
       <div
         id="mobile-drawer"
-        className={`mobile-drawer ${menuOpen ? "open" : ""} ${isAr ? "drawer-left" : ""}`}
+        className={`mobile-drawer ${menuOpen ? "open" : ""} ${!isAr ? "drawer-left" : ""}`}
         dir={isAr ? "rtl" : "ltr"}
         aria-hidden={!menuOpen}
       >
