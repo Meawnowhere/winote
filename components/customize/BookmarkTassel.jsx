@@ -1,10 +1,10 @@
 "use client";
 
-// A tall tassel: a loop of cord threaded through the bookmark's punched
-// hole, a long twisted cord, a collar, and a full fanned fringe at the
-// bottom — sized closer to a real bookmark tassel. Pure SVG so it
-// recolors instantly from `color` and never needs a new image asset per
-// thread color.
+// A chunky tassel: a thick looped cord through the bookmark's punched
+// hole, a solid twisted cord (not thin lines), a fat collar knot, and a
+// full fanned fringe at the bottom — closer to a real, thick bookmark
+// tassel like the reference photo. Pure SVG so it recolors instantly
+// from `color` and never needs a new image asset per thread color.
 export default function BookmarkTassel({ color = "#bd684b" }) {
   return (
     <svg
@@ -13,50 +13,52 @@ export default function BookmarkTassel({ color = "#bd684b" }) {
       style={{ color }}
       aria-hidden="true"
     >
+      {/* loop through the hole */}
       <ellipse
         cx="32"
-        cy="13"
-        rx="10"
-        ry="12"
+        cy="14"
+        rx="11"
+        ry="13"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.8"
+        strokeWidth="6"
       />
+      {/* thick twisted cord — solid shapes instead of thin lines */}
       <path
-        d="M25 24
-           C 19 38, 29 50, 23 64
-           C 17 78, 29 90, 23 104
-           C 17 118, 29 130, 23 144
-           C 19 154, 24 162, 26 170"
+        d="M22 22
+           C 14 40, 32 52, 20 70
+           C 10 86, 34 100, 20 118
+           C 10 134, 34 148, 22 166"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="9"
         strokeLinecap="round"
       />
       <path
-        d="M39 24
-           C 45 38, 35 50, 41 64
-           C 47 78, 35 90, 41 104
-           C 47 118, 35 130, 41 144
-           C 45 154, 40 162, 38 170"
+        d="M42 22
+           C 50 40, 32 52, 44 70
+           C 54 86, 30 100, 44 118
+           C 54 134, 30 148, 42 166"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="9"
         strokeLinecap="round"
       />
-      <rect x="20" y="170" width="24" height="16" rx="8" fill="currentColor" />
-      <g stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-        <line x1="23" y1="186" x2="9" y2="208" />
-        <line x1="25" y1="186" x2="14" y2="215" />
-        <line x1="27" y1="187" x2="19" y2="206" />
-        <line x1="29" y1="187" x2="23" y2="217" />
-        <line x1="31" y1="188" x2="28" y2="209" />
-        <line x1="33" y1="188" x2="33" y2="218" />
-        <line x1="35" y1="187" x2="38" y2="209" />
-        <line x1="37" y1="187" x2="42" y2="217" />
-        <line x1="39" y1="186" x2="46" y2="206" />
-        <line x1="41" y1="186" x2="51" y2="215" />
-        <line x1="43" y1="186" x2="56" y2="208" />
+      {/* fat collar knot */}
+      <rect x="14" y="164" width="36" height="24" rx="12" fill="currentColor" />
+      {/* full, thick fringe */}
+      <g stroke="currentColor" strokeWidth="4.2" strokeLinecap="round">
+        <line x1="18" y1="186" x2="6" y2="216" />
+        <line x1="21" y1="187" x2="12" y2="220" />
+        <line x1="24" y1="188" x2="18" y2="214" />
+        <line x1="27" y1="188" x2="23" y2="222" />
+        <line x1="30" y1="189" x2="28" y2="212" />
+        <line x1="32" y1="189" x2="32" y2="223" />
+        <line x1="34" y1="189" x2="36" y2="212" />
+        <line x1="37" y1="188" x2="41" y2="222" />
+        <line x1="40" y1="188" x2="46" y2="214" />
+        <line x1="43" y1="187" x2="52" y2="220" />
+        <line x1="46" y1="186" x2="58" y2="216" />
       </g>
     </svg>
   );

@@ -164,6 +164,8 @@ export default function Navbar() {
       href: "/collections",
       dropdown: [
         { key: "dropdownNotebooks", href: "/collections/notebooks" },
+        { key: "dropdownMiniNotebooks", href: "/collections/mini-notebook" },
+        { key: "dropdownBookmarks", href: "/collections/bookmarks" },
         { key: "dropdownPlanners", href: "/collections/planners" },
         { key: "dropdownMemopads", href: "/collections/memopads" },
         { key: "dropdownStickers", href: "/collections/stickers" },

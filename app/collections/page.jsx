@@ -12,6 +12,8 @@ import { fetchStorefrontCategories } from "@/lib/categories";
 // never shows a blank image.
 const FALLBACK_IMAGES = {
   notebooks: "/images/p1.jpg",
+  "mini-notebook": "/images/p7.jpg",
+  bookmarks: "/images/customize/bookmark-card.jpg",
   planners: "/images/p4.jpg",
   stickers: "/images/p7.jpg",
   memopads: "/images/photo1.webp",

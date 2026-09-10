@@ -1262,25 +1262,30 @@ html[lang="ar"] .font-menu {
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 72vh;
+  background: var(--nav-hero-bg);
 }
 .about-hero-copy {
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: clamp(2rem, 7vw, 7rem);
-  background: var(--bg-soft);
+  background: var(--nav-hero-bg);
 }
 .about-hero-copy h1 {
   max-width: 28rem;
-  color: var(--primary);
-  font-size: clamp(2.6rem, 5vw, 5rem);
-  font-weight: 400;
+  color: var(--nav-hero-fg);
+  font-family: "CustomizePlayfair", "CormorantGaramond", Georgia, serif;
+  font-size: clamp(2.65rem, 5vw, 4.45rem);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: -0.03em;
   line-height: 1.04;
   margin-bottom: 1.5rem;
 }
 .about-hero-copy > p:last-child {
   max-width: 28rem;
-  color: var(--muted);
+  color: var(--nav-hero-fg);
+  opacity: 0.72;
   font-size: 1.2rem;
   line-height: 1.5;
 }
@@ -1666,6 +1671,18 @@ html[lang="ar"] .admin-nav-link {
   text-decoration: none;
 }
 .admin-table-link:hover {
+  text-decoration: underline;
+}
+.admin-table-delete {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #b3413e;
+  cursor: pointer;
+  text-decoration: none;
+}
+.admin-table-delete:hover {
   text-decoration: underline;
 }
 .admin-product-cell {
@@ -2226,6 +2243,9 @@ html[lang="ar"] .admin-nav-link {
   font-weight: 400;
   letter-spacing: -0.02em;
   vertical-align: middle;
+  display: block;
+  width: 100%;
+  text-align: center;
 }
 .hero-split-copy p {
   font-size: 1.1rem;
@@ -5853,7 +5873,7 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
 .custom-bookmark-hole {
   position: absolute;
   top: 0.6rem;
-  left: 50%;
+  left: 32%;
   z-index: 1;
   width: 0.4rem;
   height: 0.4rem;
@@ -5869,13 +5889,15 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
   position: absolute;
   /* Lines the loop up with .custom-bookmark-hole above, then hangs
      straight down over the card face — the natural direction gravity
-     would pull a real tassel, rather than floating above the card. If
-     the loop doesn't sit exactly on the hole once you see it live,
-     nudge this and the hole's `top` together. */
-  top: 0.15rem;
-  left: 50%;
+     would pull a real tassel, rather than floating above the card.
+     Offset toward one side (not dead-center) to match a real bookmark
+     tassel, and sized up so the cord and fringe read as thick, not
+     thread-thin. If the loop doesn't sit exactly on the hole once you
+     see it live, nudge this and the hole's `left`/`top` together. */
+  top: 0.1rem;
+  left: 32%;
   z-index: 2;
-  width: 2.1rem;
+  width: 3.1rem;
   transform: translateX(-50%);
   filter: drop-shadow(0 0.3rem 0.4rem rgba(52, 44, 32, 0.25));
   pointer-events: none;

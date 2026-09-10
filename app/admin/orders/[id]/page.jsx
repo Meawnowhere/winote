@@ -1,8 +1,9 @@
 import { createClient } from "@/lib/supabase-server";
 import { revalidatePath } from "next/cache";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { formatAdminDateTime } from "@/lib/admin-formatters";
+import ConfirmDeleteForm from "@/components/admin/ConfirmDeleteForm";
 
 function readCustomizationNotes(notes) {
   if (!notes?.includes("WINOTE_CUSTOMIZATION_DETAILS")) {
@@ -43,6 +44,36 @@ async function updateStatus(id, formData) {
   revalidatePath("/admin");
 }
 
+async function deleteOrder(id) {
+  "use server";
+  const supabase = await createClient();
+  const { error: itemsError } = await supabase
+    .from("order_items")
+    .delete()
+    .eq("order_id", id);
+  if (itemsError) {
+    throw new Error(`Could not delete order items: ${itemsError.message}`);
+  }
+  const { error, data } = await supabase
+    .from("orders")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  if (error) {
+    throw new Error(`Could not delete order: ${error.message}`);
+  }
+  if (!data?.length) {
+    throw new Error(
+      "Order was not deleted — this is almost always a missing Supabase " +
+        "Row Level Security DELETE policy on the 'orders' table for the " +
+        "logged-in admin user.",
+    );
+  }
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+  redirect("/admin/orders");
+}
+
 export default async function OrderDetailPage({ params }) {
   const { id } = await params;
   const supabase = await createClient();
@@ -52,6 +83,7 @@ export default async function OrderDetailPage({ params }) {
   ]);
   if (!order) notFound();
   const updateWithId = updateStatus.bind(null, id);
+  const deleteWithId = deleteOrder.bind(null, id);
   const { customerNote, customItems } = readCustomizationNotes(order.notes);
   return (
     <div className="admin-order-page">
@@ -186,6 +218,13 @@ export default async function OrderDetailPage({ params }) {
                 Save status
               </button>
             </form>
+            <div style={{ marginTop: "0.75rem" }}>
+              <ConfirmDeleteForm
+                action={deleteWithId}
+                label="Delete order"
+                className="admin-btn admin-btn-full danger"
+              />
+            </div>
           </section>
           <section className="admin-order-card admin-total-card">
             <p className="admin-section-label">Payment summary</p>
