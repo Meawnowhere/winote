@@ -7,7 +7,7 @@ import GiftIcon from "@/components/GiftIcon";
 
 const copy = {
   en: {
-    eyebrow: "Your selections",
+  
     title: "Shopping cart",
     item: "item",
     items: "items",
@@ -35,7 +35,7 @@ const copy = {
     secure: "Secure checkout · Delivery to all 69 wilayas · Easy returns",
   },
   ar: {
-    eyebrow: "اختياراتك",
+    
     title: "سلة التسوق",
     item: "منتج",
     items: "منتجات",
