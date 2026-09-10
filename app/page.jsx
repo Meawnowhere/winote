@@ -213,20 +213,20 @@ export default function Home() {
           this page) beside a slowly crossfading image stack. */}
       <section className={`hero-split ${isAr ? "hero-split-ar" : ""}`}>
         <div className="hero-split-copy">
-          <p className="hero-split-eyebrow">
-            {isAr ? "وينوت" : "Winote"}
-          </p>
-          <h1 className={isAr ? "font-arabic-heading" : "font-heading"}>
+          <h1 className={isAr ? "font-arabic-heading" : "hero-title-en"}>
             {isAr ? (
-              <>عُد إلى ذاتك.</>
+              <>ادوّن تفاصيلك، على طريقتك.</>
             ) : (
-              <>Come back to yourself.</>
+              <>
+                Every Page Starts With{" "}
+                <span className="hero-title-accent">you</span>
+              </>
             )}
           </h1>
           <p className={isAr ? "font-arabic-body" : "font-body"}>
             {isAr
-              ? "خطط أيامك حول ما تحتاجه فعلاً، لا فقط حول ما عليك إنجازه."
-              : "Plan your days around what you need — not just what you need to get done."}
+              ? "دفاتر ومخططات صُنعت لتحتضن يومياتك، أفكارك، وتفاصيلك الصغيرة."
+              : "Notebooks and planners made to hold your ideas, your lists, and the little details that make up your days."}
           </p>
           <Link href="/shop" className="hero-split-cta">
             {t("heroButton")}
