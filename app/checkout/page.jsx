@@ -8,7 +8,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
 import { submitOrder } from "./actions";
 import GiftIcon from "@/components/GiftIcon";
-import { requestFreeDownload } from "@/app/digital-downloads/actions";
+import { sendDigitalOrderEmail } from "@/app/digital-downloads/actions";
 
 const copy = {
   en: {
@@ -34,6 +34,9 @@ const copy = {
     digitalTitle: "Your free downloads",
     digitalIntro:
       "Enter your email and we’ll send the download links automatically.",
+    digitalTitlePaid: "Almost there",
+    digitalIntroPaid:
+      "Enter your email to receive your download links. We'll follow up separately to confirm payment for this order.",
     digitalEmail: "Email address",
     digitalEmailPlaceholder: "you@example.com",
     digitalSubmit: "Send my downloads",
@@ -85,6 +88,9 @@ const copy = {
     giftNoteFee: "+50 دج",
     digitalTitle: "تحميلاتك المجانية",
     digitalIntro: "أدخل بريدك الإلكتروني وسنرسل روابط التحميل تلقائياً.",
+    digitalTitlePaid: "خطوة أخيرة",
+    digitalIntroPaid:
+      "أدخل بريدك الإلكتروني لاستلام روابط التحميل. سنتواصل معك لاحقاً لتأكيد الدفع لهذا الطلب.",
     digitalEmail: "البريد الإلكتروني",
     digitalEmailPlaceholder: "you@example.com",
     digitalSubmit: "إرسال تحميلاتي",
@@ -171,11 +177,9 @@ export default function CheckoutPage() {
       ? wilayaData.delivery_home
       : wilayaData.delivery_office
     : 0;
-  const isFreeDigitalOrder =
-    cartItems.length > 0 &&
-    rawCartItems.every((item) => item.type === "digital") &&
-    subtotal === 0;
-  const orderGiftNoteFee = isFreeDigitalOrder ? 0 : giftNoteFee;
+  const isDigitalOnlyOrder =
+    cartItems.length > 0 && rawCartItems.every((item) => item.type === "digital");
+  const orderGiftNoteFee = isDigitalOnlyOrder ? 0 : giftNoteFee;
   const total = subtotal + deliveryPrice + orderGiftNoteFee;
 
   const updateField = (event) => {
@@ -275,7 +279,7 @@ export default function CheckoutPage() {
         ).values(),
       ];
       const results = await Promise.all(
-        uniqueProducts.map((item) => requestFreeDownload(item.id, email)),
+        uniqueProducts.map((item) => sendDigitalOrderEmail(item.id, email)),
       );
       const failed = results.find((result) => !result?.success);
       if (failed) {
@@ -302,9 +306,7 @@ export default function CheckoutPage() {
       >
         <div className="checkout-shell">
           <div className="digital-checkout-success standalone">
-            <p className="checkout-heading-eyebrow">
-              {isAr ? "المجموعة الرقمية" : "Digital collection"}
-            </p>
+            
             <h1 className={isAr ? "font-arabic-heading" : "font-heading"}>
               {text.digitalSuccessTitle}
             </h1>
@@ -332,7 +334,7 @@ export default function CheckoutPage() {
     );
   }
 
-  if (isFreeDigitalOrder) {
+  if (isDigitalOnlyOrder) {
     return (
       <main
         className="checkout-page digital-checkout"
@@ -345,9 +347,7 @@ export default function CheckoutPage() {
               onSubmit={handleDigitalSubmit}
               noValidate
             >
-              <p className="checkout-heading-eyebrow">
-                {isAr ? "المجموعة الرقمية" : "Digital collection"}
-              </p>
+             
               {digitalSuccessEmail ? (
                 <div className="digital-checkout-success">
                   <h1 className={isAr ? "font-arabic-heading" : "font-heading"}>
@@ -364,9 +364,11 @@ export default function CheckoutPage() {
               ) : (
                 <>
                   <h1 className={isAr ? "font-arabic-heading" : "font-heading"}>
-                    {text.digitalTitle}
+                    {subtotal > 0 ? text.digitalTitlePaid : text.digitalTitle}
                   </h1>
-                  <p className="digital-checkout-intro">{text.digitalIntro}</p>
+                  <p className="digital-checkout-intro">
+                    {subtotal > 0 ? text.digitalIntroPaid : text.digitalIntro}
+                  </p>
                   <label className="checkout-field">
                     <span>{text.digitalEmail}</span>
                     <input
@@ -416,15 +418,17 @@ export default function CheckoutPage() {
                     </div>
                     <div className="checkout-item-info">
                       <p>{isAr ? item.nameAr : item.name}</p>
-                      <small>{formatPrice(0, text.currency)}</small>
+                      <small>{formatPrice(item.price, text.currency)}</small>
                     </div>
-                    <strong>{formatPrice(0, text.currency)}</strong>
+                    <strong>
+                      {formatPrice(item.price * item.quantity, text.currency)}
+                    </strong>
                   </div>
                 ))}
               </div>
               <SummaryLine
                 label={text.total}
-                value={formatPrice(0, text.currency)}
+                value={formatPrice(subtotal, text.currency)}
               />
             </aside>
           </div>

@@ -403,11 +403,25 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Mobile-only controls: search, cart, hamburger. Visibility is
-              handled entirely by CSS media queries (no inline display
-              styles), so there is nothing for specificity/!important rules
-              to fight over and the hamburger can never end up unclickable. */}
+          {/* Mobile-only controls: hamburger, search, cart. The hamburger
+              comes first in the markup so it's the true outermost element
+              (leftmost in English, rightmost in Arabic) rather than
+              search/cart. Visibility is handled entirely by CSS media
+              queries (no inline display styles), so there is nothing for
+              specificity/!important rules to fight over and the hamburger
+              can never end up unclickable. */}
           <div className="nav-mobile-only nav-mobile-controls">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="mobile-menu-btn"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-drawer"
+            >
+              {menuOpen ? <IconClose /> : <IconMenu />}
+            </button>
+
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
@@ -425,17 +439,6 @@ export default function Navbar() {
               <IconCart />
               {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
             </Link>
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="mobile-menu-btn"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-drawer"
-            >
-              {menuOpen ? <IconClose /> : <IconMenu />}
-            </button>
           </div>
         </div>
       </nav>
