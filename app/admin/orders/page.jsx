@@ -1,6 +1,24 @@
 import Link from "next/link";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase-server";
 import { formatAdminDateTime } from "@/lib/admin-formatters";
+import ConfirmDeleteForm from "@/components/admin/ConfirmDeleteForm";
+
+async function deleteOrder(formData) {
+  "use server";
+  const id = formData.get("id");
+  if (!id) return;
+  const supabase = await createClient();
+  const { error: itemsError } = await supabase
+    .from("order_items")
+    .delete()
+    .eq("order_id", id);
+  if (itemsError) throw new Error(itemsError.message);
+  const { error } = await supabase.from("orders").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+}
 
 export default async function OrdersPage() {
   const supabase = await createClient();
@@ -28,6 +46,7 @@ export default async function OrdersPage() {
               <th>Type</th>
               <th>Total</th>
               <th>Status</th>
+              <th aria-label="Actions" />
             </tr>
           </thead>
           <tbody>
@@ -60,6 +79,9 @@ export default async function OrdersPage() {
                   <span className={`status-pill status-${order.status}`}>
                     {order.status}
                   </span>
+                </td>
+                <td>
+                  <ConfirmDeleteForm action={deleteOrder} id={order.id} />
                 </td>
               </tr>
             ))}

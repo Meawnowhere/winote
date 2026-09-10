@@ -8,6 +8,7 @@ export default function FreeDownloadCTA({ product, lang, quantity = 1 }) {
   const { addItem, items } = useCart();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [downloadUrl, setDownloadUrl] = useState("");
   const [added, setAdded] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const isAr = lang === "ar";
@@ -36,6 +37,7 @@ export default function FreeDownloadCTA({ product, lang, quantity = 1 }) {
     const result = await requestFreeDownload(product.id, email);
     if (result?.success) {
       setStatus("sent");
+      setDownloadUrl(result.downloadUrl || "");
     } else {
       setStatus("error");
       setErrorMsg(
@@ -46,9 +48,20 @@ export default function FreeDownloadCTA({ product, lang, quantity = 1 }) {
 
   if (status === "sent") {
     return (
-      <p className="digital-success">
-        {isAr ? "تحقق من بريدك الإلكتروني!" : "Check your email!"}
-      </p>
+      <div className="digital-success">
+        {downloadUrl ? (
+          <a
+            className="digital-direct-download"
+            href={downloadUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {isAr ? "تحميل الملف مباشرة" : "Download the file directly"}
+          </a>
+        ) : (
+          <p>{isAr ? "تحقق من بريدك الإلكتروني!" : "Check your email!"}</p>
+        )}
+      </div>
     );
   }
 

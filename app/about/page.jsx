@@ -10,7 +10,7 @@ export default function AboutPage() {
 
   return (
     <main className="about-page" dir={isAr ? "rtl" : "ltr"}>
-      <section className="about-hero">
+      <section className="hero-split about-hero">
         <div className="about-hero-copy">
           <p className="catalog-eyebrow">
             {isAr ? "عن وينوت" : "The Winote story"}
@@ -26,7 +26,7 @@ export default function AboutPage() {
               : "Winote is an Algerian stationery studio built around a simple belief: a good page can change the way a day feels."}
           </p>
         </div>
-        <div className="about-hero-image">
+        <div className="hero-split-media about-hero-image">
           <Image
             src="/images/p1.jpg"
             alt={isAr ? "منتجات وينوت" : "Winote stationery"}

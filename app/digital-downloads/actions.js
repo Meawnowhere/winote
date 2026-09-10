@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase-server";
 import { sendDownloadEmail } from "@/lib/resend";
 
 export async function requestFreeDownload(productId, email) {
-  if (!email || !email.includes("@")) {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     return { error: "Please enter a valid email address." };
   }
 
@@ -20,13 +21,22 @@ export async function requestFreeDownload(productId, email) {
 
   try {
     await sendDownloadEmail({
-      to: email,
+      to: normalizedEmail,
       title: product.title_en,
       url: product.file_url,
     });
-    return { success: true };
+    return { success: true, deliveredBy: "email" };
   } catch (err) {
     console.error("requestFreeDownload: sendDownloadEmail failed:", err);
+    // A verified sender or a DNS change can take time to propagate. Do not
+    // block a free download while Resend is temporarily unavailable.
+    if (product.file_url) {
+      return {
+        success: true,
+        deliveredBy: "direct",
+        downloadUrl: product.file_url,
+      };
+    }
     return {
       error: "Could not send the email right now. Please try again shortly.",
     };
@@ -38,7 +48,8 @@ export async function requestFreeDownload(productId, email) {
 // that screen they've already gone through checkout for the item (free or
 // paid). This is what actually delivers the file.
 export async function sendDigitalOrderEmail(productId, email) {
-  if (!email || !email.includes("@")) {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     return { error: "Please enter a valid email address." };
   }
 
@@ -53,11 +64,11 @@ export async function sendDigitalOrderEmail(productId, email) {
 
   try {
     await sendDownloadEmail({
-      to: email,
+      to: normalizedEmail,
       title: product.title_en,
       url: product.file_url,
     });
-    return { success: true };
+    return { success: true, deliveredBy: "email" };
   } catch (err) {
     console.error("sendDigitalOrderEmail: sendDownloadEmail failed:", err);
     return {

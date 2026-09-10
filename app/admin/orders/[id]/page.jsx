@@ -1,8 +1,9 @@
 import { createClient } from "@/lib/supabase-server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, redirect } from "next/navigation";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { formatAdminDateTime } from "@/lib/admin-formatters";
+import ConfirmDeleteForm from "@/components/admin/ConfirmDeleteForm";
 
 function readCustomizationNotes(notes) {
   if (!notes?.includes("WINOTE_CUSTOMIZATION_DETAILS")) {
@@ -41,6 +42,21 @@ async function updateStatus(id, formData) {
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
+}
+
+async function deleteOrder(id) {
+  "use server";
+  const supabase = await createClient();
+  const { error: itemsError } = await supabase
+    .from("order_items")
+    .delete()
+    .eq("order_id", id);
+  if (itemsError) throw new Error(itemsError.message);
+  const { error } = await supabase.from("orders").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+  redirect("/admin/orders");
 }
 
 export default async function OrderDetailPage({ params }) {
@@ -186,6 +202,11 @@ export default async function OrderDetailPage({ params }) {
                 Save status
               </button>
             </form>
+            <ConfirmDeleteForm
+              action={deleteOrder.bind(null, id)}
+              label="Delete order"
+              className="admin-btn admin-btn-danger admin-btn-full"
+            />
           </section>
           <section className="admin-order-card admin-total-card">
             <p className="admin-section-label">Payment summary</p>

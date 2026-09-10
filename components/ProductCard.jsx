@@ -11,7 +11,7 @@ export default function ProductCard({ product }) {
   return (
     <article className="shop-product-card">
       <Link
-        href={`/product/${product.id}`}
+        href={product.href || `/product/${product.id}`}
         className="shop-product-link"
         aria-label={isAr ? `عرض ${product.nameAr}` : `View ${product.name}`}
       >
