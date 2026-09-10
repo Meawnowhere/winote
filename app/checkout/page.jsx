@@ -306,7 +306,9 @@ export default function CheckoutPage() {
       >
         <div className="checkout-shell">
           <div className="digital-checkout-success standalone">
-            
+            <p className="checkout-heading-eyebrow">
+              {isAr ? "المجموعة الرقمية" : "Digital collection"}
+            </p>
             <h1 className={isAr ? "font-arabic-heading" : "font-heading"}>
               {text.digitalSuccessTitle}
             </h1>
@@ -347,7 +349,9 @@ export default function CheckoutPage() {
               onSubmit={handleDigitalSubmit}
               noValidate
             >
-             
+              <p className="checkout-heading-eyebrow">
+                {isAr ? "المجموعة الرقمية" : "Digital collection"}
+              </p>
               {digitalSuccessEmail ? (
                 <div className="digital-checkout-success">
                   <h1 className={isAr ? "font-arabic-heading" : "font-heading"}>

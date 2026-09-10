@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function ImageUploadPicker({
   name = "images",
@@ -8,13 +8,7 @@ export default function ImageUploadPicker({
 }) {
   const [previews, setPreviews] = useState([]);
 
-  useEffect(
-    () => () => previews.forEach((preview) => URL.revokeObjectURL(preview.url)),
-    [previews],
-  );
-
   const handleChange = (e) => {
-    previews.forEach((preview) => URL.revokeObjectURL(preview.url));
     const files = Array.from(e.target.files || []);
     const next = files.map((file) => ({
       url: URL.createObjectURL(file),

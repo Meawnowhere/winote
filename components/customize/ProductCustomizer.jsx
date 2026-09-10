@@ -197,21 +197,16 @@ export default function ProductCustomizer({ productKey, threadColors }) {
       setImageError(copy.imageError);
       return;
     }
-    const instantPreviewUrl = URL.createObjectURL(file);
     try {
       setImageError("");
       setValidationError("");
-      setImage(instantPreviewUrl);
       const { blob, previewUrl } = await compressImageToBlob(file);
-      URL.revokeObjectURL(instantPreviewUrl);
-      setImage(previewUrl); // compressed preview is ready before upload finishes
+      setImage(previewUrl); // shows instantly, no network wait
       setUploadedImageUrl(null);
       setUploading(true);
       const publicUrl = await uploadCustomImage(blob, { folder: productKey });
       setUploadedImageUrl(publicUrl);
     } catch (err) {
-      URL.revokeObjectURL(instantPreviewUrl);
-      setImage(null);
       console.error("ProductCustomizer: image upload failed", err);
       setImageError(copy.imageError);
     } finally {
@@ -430,7 +425,6 @@ export default function ProductCustomizer({ productKey, threadColors }) {
                     type="button"
                     className="custom-text-btn"
                     onClick={() => {
-                      if (image?.startsWith("blob:")) URL.revokeObjectURL(image);
                       setImage(null);
                       setUploadedImageUrl(null);
                     }}
