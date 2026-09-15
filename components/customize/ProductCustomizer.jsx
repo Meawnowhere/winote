@@ -22,24 +22,8 @@ const PRODUCT_CONFIG = {
       ar: "اختر صورة وسنحوّلها إلى قطعة تستحق أن تعيش معها.",
     },
     fallbackImage: "/images/customize/poster-card.jpg",
-    steps: ["image"],
-    basePrice: 1200,
-    options: [],
-  },
-  frame: {
-    type: "custom-frame",
-    title: {
-      en: "Frame a moment\nworth keeping.",
-      ar: "أطر لحظة\nتستحق الحفظ.",
-    },
-    product: { en: "Wall frame", ar: "إطار حائط" },
-    intro: {
-      en: "Select the size, choose a frame tone, and add the image that belongs on your wall.",
-      ar: "اختر الحجم واللون ثم أضف الصورة التي تستحق مكاناً على حائطك.",
-    },
-    fallbackImage: "/images/customize/frame-card.jpg",
-    steps: ["size", "color", "image"],
-    basePrice: 1800,
+    steps: ["size", "image"],
+    basePrice: 100,
     options: [
       {
         id: "a5",
@@ -55,7 +39,50 @@ const PRODUCT_CONFIG = {
         ar: "A4",
         metaEn: "210 × 297 mm",
         metaAr: "210 × 297 مم",
-        delta: 450,
+        delta: 100,
+        tagEn: "Most popular",
+        tagAr: "الأكثر طلباً",
+      },
+      {
+        id: "a3",
+        en: "A3",
+        ar: "A3",
+        metaEn: "297 × 420 mm",
+        metaAr: "297 × 420 مم",
+        delta: 300,
+      },
+    ],
+  },
+  frame: {
+    type: "custom-frame",
+    title: {
+      en: "Frame a moment\nworth keeping.",
+      ar: "أطر لحظة\nتستحق الحفظ.",
+    },
+    product: { en: "Wall frame", ar: "إطار حائط" },
+    intro: {
+      en: "Select the size, choose a frame tone, and add the image that belongs on your wall.",
+      ar: "اختر الحجم واللون ثم أضف الصورة التي تستحق مكاناً على حائطك.",
+    },
+    fallbackImage: "/images/customize/frame-card.jpg",
+    steps: ["size", "color", "image"],
+    basePrice: 800,
+    options: [
+      {
+        id: "a5",
+        en: "A5",
+        ar: "A5",
+        metaEn: "148 × 210 mm",
+        metaAr: "148 × 210 مم",
+        delta: 0,
+      },
+      {
+        id: "a4",
+        en: "A4",
+        ar: "A4",
+        metaEn: "210 × 297 mm",
+        metaAr: "210 × 297 مم",
+        delta: 400,
         tagEn: "Most popular",
         tagAr: "الأكثر طلباً",
       },
@@ -82,7 +109,7 @@ const PRODUCT_CONFIG = {
     },
     fallbackImage: "/images/customize/bookmark-card.jpg",
     steps: ["image", "thread"],
-    basePrice: 650,
+    basePrice: 140,
     options: [],
   },
 };
@@ -152,7 +179,7 @@ export default function ProductCustomizer({ productKey, threadColors }) {
   const unitPrice =
     config.basePrice +
     (size?.delta || 0) +
-    (productKey === "bookmark" && threadMode === "with" ? 100 : 0);
+    (productKey === "bookmark" && threadMode === "with" ? 10 : 0);
   const total = unitPrice * quantity;
   const activeIndex = config.steps.indexOf(activeStep);
 
@@ -169,7 +196,9 @@ export default function ProductCustomizer({ productKey, threadColors }) {
       add: isAr ? "أضف إلى السلة" : "Add to cart",
       added: isAr ? "تمت الإضافة ✓" : "Added to cart ✓",
       buy: isAr ? "اشتر الآن" : "Buy now",
-      shipping: isAr ? "يُشحن خلال 3–5 أيام عمل" : "Ships in 3–5 studio days",
+      shipping: isAr
+        ? "يتم تجهيز الطلبات خلال 24 ساعة إلى 3 أيام عمل"
+        : "Orders are prepared within 24 hours to 3 business days",
       imageHint: isAr
         ? "ارفع صورة واضحة، وسنضبطها على المنتج تلقائياً."
         : "Upload a clear image and we’ll fit it to the product automatically.",
@@ -217,8 +246,8 @@ export default function ProductCustomizer({ productKey, threadColors }) {
   const buildBody = () => ({
     id: `${productKey}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     type: config.type,
-    name_en: `${config.product.en}${productKey === "frame" ? ` — ${size.en} ${frameColor}` : ""}`,
-    name_ar: `${config.product.ar}${productKey === "frame" ? ` — ${size.ar} ${frameColor === "white" ? "أبيض" : "أسود"}` : ""}`,
+    name_en: `${config.product.en}${productKey === "frame" ? ` — ${size.en} ${frameColor}` : ""}${productKey === "poster" ? ` — ${size.en}` : ""}`,
+    name_ar: `${config.product.ar}${productKey === "frame" ? ` — ${size.ar} ${frameColor === "white" ? "أبيض" : "أسود"}` : ""}${productKey === "poster" ? ` — ${size.ar}` : ""}`,
     price: unitPrice,
     image: uploadedImageUrl || config.fallbackImage,
     build: {
@@ -227,6 +256,7 @@ export default function ProductCustomizer({ productKey, threadColors }) {
       ...(productKey === "frame"
         ? { size: size.id, frameColor, frameColorHex: color.value }
         : {}),
+      ...(productKey === "poster" ? { size: size.id } : {}),
       ...(productKey === "bookmark"
         ? {
             threadMode,
@@ -316,10 +346,18 @@ export default function ProductCustomizer({ productKey, threadColors }) {
 
       <div className="custom-layout">
         <section className="custom-options">
-          {activeStep === "size" && productKey === "frame" && (
+          {activeStep === "size" && (productKey === "frame" || productKey === "poster") && (
             <div className="custom-section">
               <p className="custom-section-kicker">{copy.choose}</p>
-              <h2>{isAr ? "اختر مقاس الإطار" : "Choose a frame size"}</h2>
+              <h2>
+                {productKey === "frame"
+                  ? isAr
+                    ? "اختر مقاس الإطار"
+                    : "Choose a frame size"
+                  : isAr
+                    ? "اختر مقاس البوستر"
+                    : "Choose a poster size"}
+              </h2>
               <div className="custom-option-list">
                 {config.options.map((option) => (
                   <button
@@ -455,7 +493,7 @@ export default function ProductCustomizer({ productKey, threadColors }) {
                   onClick={() => setThreadMode("with")}
                 >
                   {copy.withThread}
-                  <small>+100 {currency}</small>
+                  <small>+10 {currency}</small>
                 </button>
                 <button
                   type="button"
@@ -525,7 +563,7 @@ export default function ProductCustomizer({ productKey, threadColors }) {
               <span>{copy.build}</span>
               <span>{config.product[lang]}</span>
             </div>
-            {productKey === "frame" && (
+            {(productKey === "frame" || productKey === "poster") && (
               <BuildRow
                 label={copy.format}
                 value={size?.[lang === "ar" ? "ar" : "en"]}

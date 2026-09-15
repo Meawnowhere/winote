@@ -11,20 +11,29 @@ const CURRENCY = { en: "DA", ar: "دج" };
 
 const STEPS = [
   { key: "size", en: "Size", ar: "الحجم" },
+  { key: "material", en: "Cover type", ar: "نوع الغلاف" },
   { key: "cover", en: "Cover", ar: "الغلاف" },
   { key: "pages", en: "Pages", ar: "الصفحات" },
   { key: "personalize", en: "Personalize", ar: "التخصيص" },
 ];
 
-// A4/A5/Square all ship with 200 pages; B6 (the smallest) ships with 100.
+// All sizes ship with 200 pages.
 const SIZES = [
   {
-    id: "b6",
-    en: "B6",
-    ar: "B6",
-    metaEn: "128 × 182 mm · 100 pages",
-    metaAr: "128 × 182 مم · 100 صفحة",
-    price: 1700,
+    id: "a7",
+    en: "A7",
+    ar: "A7",
+    metaEn: "74 × 105 mm · 200 pages",
+    metaAr: "74 × 105 مم · 200 صفحة",
+    price: 300,
+  },
+  {
+    id: "a6",
+    en: "A6",
+    ar: "A6",
+    metaEn: "105 × 148 mm · 200 pages",
+    metaAr: "105 × 148 مم · 200 صفحة",
+    price: 500,
   },
   {
     id: "a5",
@@ -32,17 +41,9 @@ const SIZES = [
     ar: "A5",
     metaEn: "148 × 210 mm · 200 pages",
     metaAr: "148 × 210 مم · 200 صفحة",
-    price: 2200,
+    price: 1200,
     tagEn: "Most popular",
     tagAr: "الأكثر طلباً",
-  },
-  {
-    id: "square",
-    en: "Square",
-    ar: "مربع",
-    metaEn: "190 × 190 mm · 200 pages",
-    metaAr: "190 × 190 مم · 200 صفحة",
-    price: 2500,
   },
   {
     id: "a4",
@@ -50,7 +51,27 @@ const SIZES = [
     ar: "A4",
     metaEn: "210 × 297 mm · 200 pages",
     metaAr: "210 × 297 مم · 200 صفحة",
-    price: 2900,
+    price: 1200,
+  },
+];
+
+// Cover type only applies to A4 and A5. A7/A6 always use the regular cover.
+const MATERIALS = [
+  {
+    id: "papier-photo",
+    en: "Photo paper",
+    ar: "ورق فوتوغرافي",
+    metaEn: "Glossy photo-paper cover",
+    metaAr: "غلاف ورق فوتوغرافي لامع",
+    priceOverride: { a5: 1000, a4: 1200 },
+  },
+  {
+    id: "cartoon",
+    en: "Cardboard",
+    ar: "كرتون",
+    metaEn: "Sturdy cardboard cover",
+    metaAr: "غلاف كرتوني متين",
+    priceOverride: { a5: 1200, a4: 1200 },
   },
 ];
 
@@ -152,6 +173,7 @@ export default function NotebookCustomizer() {
 
   const [activeStep, setActiveStep] = useState("size");
   const [sizeId, setSizeId] = useState("a5");
+  const [materialId, setMaterialId] = useState("regular");
   const [colorHex, setColorHex] = useState("#33415c");
   const [pagesId, setPagesId] = useState("dotted");
   const [coverImage, setCoverImage] = useState(null); // instant local preview (blob: URL)
@@ -170,16 +192,37 @@ export default function NotebookCustomizer() {
   const pagesObj = PAGES.find((p) => p.id === pagesId);
   const rgb = useMemo(() => hexToRgb(colorHex), [colorHex]);
 
+  // Cover type (material) is only offered for A4/A5; A7/A6 skip that step.
+  const materialApplies = sizeId === "a5" || sizeId === "a4";
+  const materialObj = MATERIALS.find((m) => m.id === materialId);
+  const steps = useMemo(
+    () => STEPS.filter((s) => s.key !== "material" || materialApplies),
+    [materialApplies],
+  );
+
+  const basePrice =
+    materialApplies && materialObj
+      ? materialObj.priceOverride[sizeId]
+      : sizeObj.price;
+
   const unitPrice = useMemo(
-    () => sizeObj.price + pagesObj.delta,
-    [sizeObj, pagesObj],
+    () => basePrice + pagesObj.delta,
+    [basePrice, pagesObj],
   );
   const total = unitPrice * quantity;
-  const stepIndex = STEPS.findIndex((s) => s.key === activeStep);
+  const stepIndex = steps.findIndex((s) => s.key === activeStep);
 
   const goStep = (delta) => {
-    const next = STEPS[stepIndex + delta];
+    const next = steps[stepIndex + delta];
     if (next) setActiveStep(next.key);
+  };
+
+  const chooseSize = (id) => {
+    setSizeId(id);
+    const stillApplies = id === "a5" || id === "a4";
+    if (!stillApplies) setMaterialId("regular");
+    // If we were on the material step and it just disappeared, move on.
+    if (activeStep === "material" && !stillApplies) setActiveStep("cover");
   };
 
   const setChannel = (channel, value) => {
@@ -220,13 +263,14 @@ export default function NotebookCustomizer() {
   const buildBody = () => ({
     id: `notebook-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     type: "custom-notebook",
-    name_en: `Custom Notebook — ${sizeObj.en} · ${pagesObj.en} pages${title ? ` · "${title}"` : ""}`,
-    name_ar: `دفتر مخصص — ${sizeObj.ar} · ${pagesObj.ar}${title ? ` · «${title}»` : ""}`,
+    name_en: `Custom Notebook — ${sizeObj.en}${materialApplies && materialObj ? ` · ${materialObj.en}` : ""} · ${pagesObj.en} pages${title ? ` · "${title}"` : ""}`,
+    name_ar: `دفتر مخصص — ${sizeObj.ar}${materialApplies && materialObj ? ` · ${materialObj.ar}` : ""} · ${pagesObj.ar}${title ? ` · «${title}»` : ""}`,
     price: unitPrice,
     image: uploadedCoverUrl || swatchDataUri(colorHex),
     build: {
       size: sizeObj.id,
-      pageCount: sizeObj.id === "b6" ? 100 : 200,
+      coverType: materialApplies && materialObj ? materialObj.id : "regular",
+      pageCount: 200,
       colorHex,
       pages: pagesObj.id,
       title,
@@ -306,7 +350,7 @@ export default function NotebookCustomizer() {
           isAr ? "خطوات تخصيص الدفتر" : "Notebook customization steps"
         }
       >
-        {STEPS.map((step, i) => (
+        {steps.map((step, i) => (
           <button
             key={step.key}
             type="button"
@@ -333,7 +377,7 @@ export default function NotebookCustomizer() {
                     type="button"
                     key={s.id}
                     className={`nbc-option-row ${sizeId === s.id ? "selected" : ""}`}
-                    onClick={() => setSizeId(s.id)}
+                    onClick={() => chooseSize(s.id)}
                   >
                     <span className="nbc-option-radio" />
                     <span className="nbc-option-text">
@@ -351,6 +395,40 @@ export default function NotebookCustomizer() {
                     </span>
                     <span className="nbc-option-price">
                       {s.price.toLocaleString()} {currency}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeStep === "material" && materialApplies && (
+            <div className="nbc-section">
+              <h2>{isAr ? "اختر نوع الغلاف" : "Choose a cover type"}</h2>
+              <p className="nbc-hint">
+                {isAr
+                  ? "متوفر لمقاسي A4 و A5: غلاف ورق فوتوغرافي أو غلاف كرتوني."
+                  : "Available for A4 and A5: a photo-paper cover or a cardboard cover."}
+              </p>
+              <div className="nbc-option-list">
+                {MATERIALS.map((m) => (
+                  <button
+                    type="button"
+                    key={m.id}
+                    className={`nbc-option-row ${materialId === m.id ? "selected" : ""}`}
+                    onClick={() => setMaterialId(m.id)}
+                  >
+                    <span className="nbc-option-radio" />
+                    <span className="nbc-option-text">
+                      <span className="nbc-option-title">
+                        {isAr ? m.ar : m.en}
+                      </span>
+                      <span className="nbc-option-meta">
+                        {isAr ? m.metaAr : m.metaEn}
+                      </span>
+                    </span>
+                    <span className="nbc-option-price">
+                      {m.priceOverride[sizeId].toLocaleString()} {currency}
                     </span>
                   </button>
                 ))}
@@ -612,7 +690,7 @@ export default function NotebookCustomizer() {
             >
               {isAr ? "→ رجوع" : "← Back"}
             </button>
-            {stepIndex < STEPS.length - 1 ? (
+            {stepIndex < steps.length - 1 ? (
               <button
                 type="button"
                 onClick={() => goStep(1)}
@@ -646,6 +724,12 @@ export default function NotebookCustomizer() {
               <span>{isAr ? "الحجم" : "size"}</span>
               <strong>{isAr ? sizeObj.ar : sizeObj.en}</strong>
             </div>
+            {materialApplies && materialObj && (
+              <div className="nbc-build-row">
+                <span>{isAr ? "نوع الغلاف" : "Cover type"}</span>
+                <strong>{isAr ? materialObj.ar : materialObj.en}</strong>
+              </div>
+            )}
             <div className="nbc-build-row">
               <span>{isAr ? "اللون" : "Color"}</span>
               <strong className="nbc-build-color">
@@ -705,7 +789,9 @@ export default function NotebookCustomizer() {
               {isAr ? "اشتر الآن" : "Buy Now"}
             </button>
             <p className="nbc-ship-note">
-              {isAr ? "يُشحن خلال 3–5 أيام عمل" : "Ships in 3–5 studio days"}
+              {isAr
+                ? "يتم تجهيز الطلبات خلال 24 ساعة إلى 3 أيام عمل"
+                : "Orders are prepared within 24 hours to 3 business days"}
             </p>
           </div>
         </div>

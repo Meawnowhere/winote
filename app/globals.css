@@ -4113,20 +4113,20 @@ html[lang="ar"] .admin-nav-link {
     width 0.35s ease,
     inset-inline-end 0.35s ease;
 }
-.nbc-pages-peek-b6 {
-  height: 11.5rem;
-  width: 2.6rem;
-  inset-inline-end: calc(50% - 5.3rem);
+.nbc-pages-peek-a7 {
+  height: 8.5rem;
+  width: 2.1rem;
+  inset-inline-end: calc(50% - 3.9rem);
+}
+.nbc-pages-peek-a6 {
+  height: 10.5rem;
+  width: 2.4rem;
+  inset-inline-end: calc(50% - 4.7rem);
 }
 .nbc-pages-peek-a5 {
   height: 13rem;
   width: 2.9rem;
   inset-inline-end: calc(50% - 5.9rem);
-}
-.nbc-pages-peek-square {
-  height: 12.5rem;
-  width: 2.9rem;
-  inset-inline-end: calc(50% - 7.1rem);
 }
 .nbc-pages-peek-a4 {
   height: 15rem;
@@ -4141,17 +4141,17 @@ html[lang="ar"] .admin-nav-link {
     width 0.35s ease,
     height 0.35s ease;
 }
-.nbc-notebook-b6 {
-  width: 9rem;
-  height: 12.5rem;
+.nbc-notebook-a7 {
+  width: 6.5rem;
+  height: 9.3rem;
+}
+.nbc-notebook-a6 {
+  width: 8rem;
+  height: 11.3rem;
 }
 .nbc-notebook-a5 {
   width: 10rem;
   height: 14.2rem;
-}
-.nbc-notebook-square {
-  width: 12.5rem;
-  height: 12.5rem;
 }
 .nbc-notebook-a4 {
   width: 11rem;
@@ -4414,30 +4414,30 @@ html[lang="ar"] .admin-nav-link {
     min-height: 18rem;
     padding: 1.75rem 1.25rem;
   }
-  .nbc-notebook-b6 {
-    width: 7.6rem;
-    height: 10.6rem;
+  .nbc-notebook-a7 {
+    width: 5.5rem;
+    height: 7.9rem;
+  }
+  .nbc-notebook-a6 {
+    width: 6.7rem;
+    height: 9.5rem;
   }
   .nbc-notebook-a5 {
     width: 8.4rem;
     height: 12rem;
   }
-  .nbc-notebook-square {
-    width: 10.5rem;
-    height: 10.5rem;
-  }
   .nbc-notebook-a4 {
     width: 9.2rem;
     height: 13rem;
   }
-  .nbc-pages-peek-b6 {
-    height: 9.8rem;
+  .nbc-pages-peek-a7 {
+    height: 7.2rem;
+  }
+  .nbc-pages-peek-a6 {
+    height: 8.7rem;
   }
   .nbc-pages-peek-a5 {
     height: 11rem;
-  }
-  .nbc-pages-peek-square {
-    height: 10.6rem;
   }
   .nbc-pages-peek-a4 {
     height: 12.8rem;
