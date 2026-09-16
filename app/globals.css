@@ -6296,7 +6296,6 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
 
   .custom-preview-panel {
     position: static;
-    order: -1;
   }
 }
 
@@ -6403,6 +6402,20 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
 
   .custom-build-card {
     padding: 1.1rem;
+  }
+
+  /*
+   * Keep the mobile sequence aligned with the notebook page:
+   * choose part -> design preview -> build summary / purchase actions.
+   * The preview and its build card stay together so the buttons can never
+   * appear before the product design.
+   */
+  .custom-layout > .custom-options {
+    order: 1;
+  }
+
+  .custom-layout > .custom-preview-panel {
+    order: 2;
   }
 
   .admin-custom-item {
