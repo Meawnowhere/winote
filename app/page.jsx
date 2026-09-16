@@ -215,7 +215,7 @@ export default function Home() {
         <div className="hero-split-copy">
           <h1 className={isAr ? "font-arabic-heading" : "hero-title-en"}>
             {isAr ? (
-              <>ادوّن تفاصيلك، على طريقتك.</>
+              <>دوّن تفاصيلك، على طريقتك.</>
             ) : (
               <>
                 Every Page Starts With{" "}
