@@ -11,10 +11,8 @@ export default function FeedbackPageClient({ photos }) {
     <main className="feedback-page" dir={isAr ? "rtl" : "ltr"}>
       <section className="feedback-page__intro">
         <h1 className="feedback-page__eyebrow">
-          {isAr ? "آراء العملاء" : "client's feedbacks "}
+          {isAr ? "آراء العملاء" : "Customer feedback"}
         </h1>
-        
-        
       </section>
       <div className="feedback-page__gallery">
         <FeedbackGallery photos={photos} />

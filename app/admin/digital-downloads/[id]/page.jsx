@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase-server";
 import { redirect, notFound } from "next/navigation";
+import SubmitButton from "@/components/admin/SubmitButton";
 
 async function updateDigitalProduct(id, formData) {
   "use server";
@@ -169,19 +170,13 @@ export default async function EditDigitalDownloadPage({ params }) {
           <input type="file" name="file" accept="application/pdf" />
         </div>
 
-        <button
-          type="submit"
-          className="admin-btn"
-          style={{ justifySelf: "start" }}
-        >
-          Save changes
-        </button>
+        <SubmitButton pendingLabel="Saving…">Save changes</SubmitButton>
       </form>
 
       <form action={deleteWithId} style={{ marginTop: "1.5rem" }}>
-        <button type="submit" className="admin-btn danger">
+        <SubmitButton danger pendingLabel="Deleting…">
           Delete
-        </button>
+        </SubmitButton>
       </form>
     </div>
   );

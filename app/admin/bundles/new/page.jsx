@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
+import ImageUploadPicker from "@/components/admin/ImageUploadPicker";
+import SubmitButton from "@/components/admin/SubmitButton";
 
 async function createBundle(formData) {
   "use server";
@@ -42,6 +44,40 @@ async function createBundle(formData) {
     .insert(rows);
   if (itemsError) throw new Error(itemsError.message);
 
+  // Bundle's own gallery images — first one uploaded is the cover shown on
+  // the bundle card and bundle detail page (falls back to image_url, then
+  // the first product's photo, if none are uploaded here).
+  const images = formData
+    .getAll("images")
+    .filter((f) => f instanceof File && f.size > 0);
+  for (let i = 0; i < images.length; i++) {
+    const file = images[i];
+    const ext = file.name.split(".").pop();
+    const path = `${bundle.id}/${Date.now()}-${i}.${ext}`;
+    const { error: uploadError } = await supabase.storage
+      .from("bundle-images")
+      .upload(path, file);
+    if (uploadError) {
+      console.error(
+        "createBundle: bundle-images storage upload failed — has the 'bundle-images' bucket been created? (see SUPABASE_MIGRATION.sql)",
+        uploadError.message,
+      );
+      continue;
+    }
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from("bundle-images").getPublicUrl(path);
+    const { error: insertError } = await supabase
+      .from("bundle_images")
+      .insert({ bundle_id: bundle.id, url: publicUrl, sort_order: i });
+    if (insertError) {
+      console.error(
+        "createBundle: bundle_images insert failed — has the SQL migration in SUPABASE_MIGRATION.sql been run?",
+        insertError.message,
+      );
+    }
+  }
+
   redirect("/admin/bundles");
 }
 
@@ -58,6 +94,8 @@ export default async function NewBundlePage() {
       <h1 className="admin-title">New bundle</h1>
 
       <form action={createBundle} className="admin-form">
+        <ImageUploadPicker name="images" label="Bundle images" />
+
         <div className="admin-form-row">
           <div className="admin-field">
             <label>Name (EN)</label>
@@ -86,16 +124,21 @@ export default async function NewBundlePage() {
             <input name="price" type="number" min="0" step="1" required />
           </div>
           <div className="admin-field">
-            <label>Image URL (optional)</label>
+            <label>Image URL (optional fallback)</label>
             <input
               name="image_url"
-              placeholder="/images/p2.jpg or a Supabase storage URL"
+              placeholder="Only used if no bundle images are uploaded above"
             />
           </div>
         </div>
 
         <div className="admin-field">
-          <label>Products in this bundle</label>
+          <label>Take this too</label>
+          <p className="admin-empty" style={{ margin: "0 0 0.75rem", padding: 0, textAlign: "left" }}>
+            Pick at least 2 products — these are the individual items included
+            in the bundle, and they're also what shows in the "Take this too"
+            section on the bundle's page.
+          </p>
           {!products?.length ? (
             <p className="admin-empty">
               No products yet — add some products first.
@@ -117,13 +160,9 @@ export default async function NewBundlePage() {
           Visible on storefront
         </label>
 
-        <button
-          type="submit"
-          className="admin-btn"
-          style={{ justifySelf: "start" }}
-        >
+        <SubmitButton pendingLabel="Creating bundle…">
           Create bundle
-        </button>
+        </SubmitButton>
       </form>
     </div>
   );

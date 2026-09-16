@@ -127,7 +127,7 @@
   /* ---- brand ---- */
   --primary: #64729a; /* slate-blue used for bilingual section titles */
   --primary-lt: #eef0f7; /* pale tint for placeholders / hovers */
-  --accent-warm: #d3653c; /* active-language / warm accent */
+  --accent-warm: #d3653c; /* reserved warm accent; not used for eyebrows or language controls */
   --lavender: #cfd2ea; /* promo split-panel background */
   --footer-bg: #e5e7ed; /* footer background */
   --badge: #e0473b; /* cart count badge */
@@ -456,8 +456,8 @@ html[lang="ar"] .font-menu {
   padding-bottom: 2px;
 }
 .lang-toggle .lang-option.active {
-  color: var(--accent-warm);
-  border-bottom: 1px solid var(--accent-warm);
+  color: var(--primary);
+  border-bottom: 1px solid var(--primary);
 }
 
 .icon-btn {
@@ -823,7 +823,6 @@ html[lang="ar"] .font-menu {
   font-weight: 600;
 }
 
-
 /* ==========================================================================
    SCROLL TO TOP
    ========================================================================== */
@@ -1013,7 +1012,7 @@ html[lang="ar"] .font-menu {
   text-align: center;
 }
 .shop-header > p:first-child {
-  color: var(--accent-warm);
+  color: var(--primary);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1051,7 +1050,7 @@ html[lang="ar"] .font-menu {
   overflow: hidden;
   aspect-ratio: 4 / 5;
   margin-bottom: 0.9rem;
-  background: var(--primary-lt);
+  background: var(--bg);
 }
 .shop-product-image {
   object-fit: cover;
@@ -1091,17 +1090,34 @@ html[lang="ar"] .font-menu {
   font-size: clamp(0.58rem, 0.75vw, 0.72rem);
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  cursor: pointer;
+  appearance: none;
   opacity: 0;
   transform: translateY(0.5rem);
   transition:
     opacity 0.25s ease,
-    transform 0.25s ease;
+    transform 0.25s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.shop-product-action:hover {
+  background: var(--fg);
+  color: #fff;
 }
 .shop-product-link:hover .shop-product-action,
 .shop-product-link:focus-visible .shop-product-action,
 .shop-product-link:focus-within .shop-product-action {
   opacity: 1;
   transform: translateY(0);
+}
+/* Touch devices have no hover state, so without this the button stayed
+   invisible (opacity: 0) and effectively unclickable on phones — always
+   show it there instead of waiting for a hover that will never happen. */
+@media (hover: none) {
+  .shop-product-action {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .shop-product-badge {
   position: absolute;
@@ -1122,8 +1138,10 @@ html[lang="ar"] .font-menu {
   margin-bottom: 0.25rem;
 }
 .shop-product-details p {
-  color: var(--muted);
-  font-size: 0.78rem;
+  color: var(--fg);
+  font-family: var(--font-menu);
+  font-size: 1rem;
+  font-weight: 600;
   margin-bottom: 0.55rem;
 }
 
@@ -1139,7 +1157,7 @@ html[lang="ar"] .font-menu {
   text-align: center;
 }
 .catalog-eyebrow {
-  color: var(--accent-warm);
+  color: var(--primary);
   font-family: var(--font-menu);
   font-size: 0.68rem;
   letter-spacing: 0.18em;
@@ -1238,8 +1256,10 @@ html[lang="ar"] .font-menu {
 .bundle-copy strong {
   display: block;
   font-family: var(--font-menu);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--fg);
+  letter-spacing: 0.02em;
   margin-bottom: 1.1rem;
 }
 .bundle-copy button {
@@ -1260,79 +1280,132 @@ html[lang="ar"] .font-menu {
 }
 .about-hero {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 72vh;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  min-height: 78vh;
   background: var(--nav-hero-bg);
 }
 .about-hero-copy {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(2rem, 7vw, 7rem);
+  padding: clamp(3rem, 7vw, 7.5rem);
   background: var(--nav-hero-bg);
 }
 .about-hero-copy h1 {
-  max-width: 28rem;
+  max-width: 34rem;
   color: var(--nav-hero-fg);
   font-family: "CustomizePlayfair", "CormorantGaramond", Georgia, serif;
-  font-size: clamp(2.65rem, 5vw, 4.45rem);
+  font-size: clamp(2.75rem, 5vw, 4.8rem);
   font-weight: 500;
   font-style: italic;
-  letter-spacing: -0.03em;
-  line-height: 1.04;
-  margin-bottom: 1.5rem;
+  letter-spacing: 0;
+  line-height: 1.02;
+  margin-bottom: 1.8rem;
 }
 .about-hero-copy > p:last-child {
-  max-width: 28rem;
+  max-width: 31rem;
   color: var(--nav-hero-fg);
   opacity: 0.72;
-  font-size: 1.2rem;
-  line-height: 1.5;
+  font-size: 1.18rem;
+  line-height: 1.62;
 }
 .about-hero-image {
   position: relative;
-  min-height: 480px;
+  min-height: 560px;
 }
-.about-values {
+.about-intro {
   max-width: 1300px;
   margin: 0 auto;
-  padding-top: 6rem;
-  padding-bottom: 6rem;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5rem;
+  grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.7fr);
+  gap: clamp(3rem, 8vw, 8rem);
+  padding-top: clamp(5rem, 9vw, 8rem);
+  padding-bottom: clamp(5rem, 9vw, 8rem);
 }
-.about-values h2 {
-  max-width: 25rem;
+.about-intro-lead {
+  max-width: 43rem;
   color: var(--primary);
-  font-size: clamp(2rem, 4vw, 3.4rem);
+  font-size: clamp(2.25rem, 4.5vw, 4.25rem);
+  font-weight: 400;
+  line-height: 1.03;
+}
+.about-intro-copy {
+  align-self: end;
+}
+.about-intro-copy p {
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.65;
+}
+.about-intro-copy p + p {
+  margin-top: 1.4rem;
+}
+.about-objects {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding-top: 1rem;
+  padding-bottom: clamp(5rem, 9vw, 8rem);
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.68fr) minmax(0, 1.32fr);
+  gap: clamp(3rem, 8vw, 8rem);
+}
+.about-objects-heading {
+  position: sticky;
+  top: calc(var(--nav-h) + 3rem);
+  align-self: start;
+}
+.about-objects h2 {
+  max-width: 24rem;
+  color: var(--fg);
+  font-size: clamp(2rem, 3.5vw, 3.35rem);
   font-weight: 400;
   line-height: 1.08;
 }
-.about-value-list p {
+.about-object-list article {
   display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  gap: 1rem;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 1.5rem;
   border-top: 1px solid var(--border);
-  padding: 1.2rem 0;
-  font-size: 1.15rem;
+  padding: 2rem 0 2.4rem;
 }
-.about-value-list b {
+.about-object-list article:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.about-object-number {
   color: var(--accent-warm);
   font-family: var(--font-menu);
   font-size: 0.7rem;
   font-weight: 400;
+  letter-spacing: 0.08em;
+  padding-top: 0.4rem;
+}
+.about-object-list h3 {
+  color: var(--primary);
+  font-size: clamp(1.75rem, 3vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 0.7rem;
+}
+.about-object-list p {
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.6;
 }
 .about-cta {
-  background: var(--lavender);
-  padding: 5rem 1.5rem;
+  background: var(--nav-hero-bg);
+  padding: clamp(4.5rem, 8vw, 7rem) 1.5rem;
   text-align: center;
+}
+.about-cta .catalog-eyebrow {
+  justify-content: center;
 }
 .about-cta h2 {
   color: var(--fg);
   font-size: clamp(2rem, 4vw, 3.4rem);
   font-weight: 400;
-  margin-bottom: 1.25rem;
+  max-width: 44rem;
+  margin: 0 auto 1.5rem;
 }
 .about-cta a {
   color: var(--fg);
@@ -1452,11 +1525,15 @@ html[lang="ar"] .font-menu {
   .about-hero-image {
     min-height: 70vw;
   }
-  .about-values {
+  .about-intro,
+  .about-objects {
     grid-template-columns: 1fr;
     gap: 2.5rem;
     padding-top: 4rem;
     padding-bottom: 4rem;
+  }
+  .about-objects-heading {
+    position: static;
   }
   .about-cta {
     padding: 4rem 1.25rem;
@@ -1512,8 +1589,8 @@ body:has(.admin-shell) {
   padding-bottom: 2px;
 }
 .admin-lang-toggle span.active {
-  color: var(--fg);
-  border-bottom: 1px solid var(--fg);
+  color: var(--primary);
+  border-bottom: 1px solid var(--primary);
 }
 .admin-lang-sep {
   color: var(--muted);
@@ -1865,12 +1942,16 @@ html[lang="ar"] .admin-nav-link {
   border-radius: 0.4rem;
   border: 1px solid var(--border);
 }
-.admin-image-thumb form {
+/* Simple thumbs (e.g. bundle images with only a delete form) keep the old
+   single floating button. Thumbs with the .admin-image-thumb-actions wrapper
+   (cover/reorder/delete) style their forms/buttons via that class instead so
+   the two don't collide. */
+.admin-image-thumb > form {
   position: absolute;
   top: -6px;
   right: -6px;
 }
-.admin-image-thumb button {
+.admin-image-thumb > form > button {
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -1878,6 +1959,48 @@ html[lang="ar"] .admin-nav-link {
   background: var(--fg);
   color: #fff;
   font-size: 0.8rem;
+  cursor: pointer;
+}
+.admin-image-thumb-preview,
+.admin-image-thumb.admin-image-existing {
+  width: 84px;
+  height: 84px;
+}
+.admin-image-cover-badge,
+.admin-image-order-badge {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  font-family: var(--font-menu);
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.25rem;
+  color: #fff;
+}
+.admin-image-cover-badge {
+  background: var(--primary);
+}
+.admin-image-order-badge {
+  background: rgba(20, 21, 26, 0.65);
+}
+.admin-image-thumb-actions {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  gap: 2px;
+}
+.admin-image-thumb-actions button {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: var(--fg);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1;
   cursor: pointer;
 }
 .admin-empty {
@@ -1915,6 +2038,35 @@ html[lang="ar"] .admin-nav-link {
   font-family: var(--font-menu);
   font-size: 0.75rem;
   color: var(--muted);
+}
+.admin-hex-input {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.admin-hex-input input[type="color"] {
+  width: 28px;
+  height: 28px;
+  border: none;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.admin-hex-text {
+  width: 90px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  font-family: var(--font-menu);
+  font-size: 0.8rem;
+  color: var(--fg);
+  background: var(--bg);
+  text-transform: lowercase;
+}
+.admin-hex-text:focus {
+  outline: none;
+  border-color: var(--primary);
 }
 .admin-swatch-row button {
   border: none;
@@ -2343,7 +2495,7 @@ html[lang="ar"] .admin-nav-link {
   margin-bottom: 2.25rem;
 }
 .checkout-heading > p {
-  color: var(--accent-warm);
+  color: var(--primary);
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   margin-bottom: 0.55rem;
@@ -2725,7 +2877,7 @@ html[lang="ar"] .admin-nav-link {
 
 .feedback-page__eyebrow {
   margin-bottom: 1rem;
-  color: var(--accent-warm);
+  color: var(--primary);
   font: 0.68rem var(--font-menu);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -3239,7 +3391,7 @@ html[lang="ar"] .admin-nav-link {
 }
 .digital-collection-eyebrow,
 .digital-pdp-tag {
-  color: var(--accent-warm);
+  color: var(--primary);
   font: 0.68rem var(--font-menu);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -3310,9 +3462,9 @@ html[lang="ar"] .admin-nav-link {
   line-height: 1.25;
 }
 .digital-grid-price {
-  color: var(--muted);
-  font: 0.72rem var(--font-menu);
-  letter-spacing: 0.06em;
+  color: var(--fg);
+  font: 700 1rem var(--font-menu);
+  letter-spacing: 0.02em;
 }
 .digital-pdp {
   max-width: 1260px;
@@ -3546,7 +3698,7 @@ html[lang="ar"] .admin-nav-link {
   font-size: 0.72rem;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--accent-warm);
+  color: var(--primary);
   font-weight: 600;
   margin-bottom: 0.75rem;
 }
@@ -5069,7 +5221,7 @@ html[lang="ar"] .admin-nav-link {
   font-size: 0.72rem;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--accent-warm);
+  color: var(--primary);
   font-weight: 700;
   margin-bottom: 1rem;
 }
@@ -5299,7 +5451,7 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
 
 .custom-eyebrow,
 .custom-section-kicker {
-  color: #b36c4e;
+  color: var(--primary);
   font: 700 0.66rem var(--font-menu);
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -5743,9 +5895,9 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
 }
 
 .custom-mockup-bookmark {
-  /* The tassel now hangs down from the punched hole over the card face,
-     so it no longer needs extra open air above — just a small buffer
-     so the loop isn't flush against this container's overflow:hidden. */
+  /* The tassel is threaded through the hole and hangs beside the card, so
+     the extra height here is just breathing room around the whole object —
+     nothing needs to clear the top of the frame any more. */
   min-height: 28rem;
   align-items: center;
 }
@@ -5873,7 +6025,7 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
 .custom-bookmark-hole {
   position: absolute;
   top: 0.6rem;
-  left: 32%;
+  left: 50%;
   z-index: 1;
   width: 0.4rem;
   height: 0.4rem;
@@ -5887,20 +6039,50 @@ body:has(.chub-reference-title-ar) .chub-sub-ar {
 
 .custom-bookmark-tassel {
   position: absolute;
-  /* Lines the loop up with .custom-bookmark-hole above, then hangs
-     straight down over the card face — the natural direction gravity
-     would pull a real tassel, rather than floating above the card.
-     Offset toward one side (not dead-center) to match a real bookmark
-     tassel, and sized up so the cord and fringe read as thick, not
-     thread-thin. If the loop doesn't sit exactly on the hole once you
-     see it live, nudge this and the hole's `left`/`top` together. */
-  top: 0.1rem;
-  left: 32%;
+  /* Anchored to the punched hole: the loop drawn at (196, 14) in the SVG's
+     viewBox lands on .custom-bookmark-hole, and from there the cord drapes
+     down-left so the tassel hangs clear of the bookmark's left edge — the
+     way it falls on a real one — instead of sitting at the bottom.
+
+     Width is a percentage of the bookmark, and the -85% shift is derived
+     from it, so the tassel stays locked to the hole at every breakpoint
+     even when the card shrinks below its 8rem max. If you ever retune it,
+     move `left`/`top` here and on .custom-bookmark-hole together. */
+  top: 0.2rem;
+  left: 50%;
   z-index: 2;
-  width: 3.1rem;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 0.3rem 0.4rem rgba(52, 44, 32, 0.25));
+  width: 115%;
+  transform: translateX(-85%);
+  filter: drop-shadow(0.15rem 0.35rem 0.45rem rgba(52, 44, 32, 0.32));
   pointer-events: none;
+}
+
+/* Blank artwork slot, shown until the customer uploads something. Sized by
+   its parent so the bookmark keeps its exact proportions when empty. */
+.custom-preview-empty {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px dashed rgba(122, 96, 70, 0.32);
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(179, 108, 78, 0.04) 0 0.5rem,
+      transparent 0.5rem 1rem
+    ),
+    #efe7da;
+}
+
+.custom-preview-empty .custom-image-placeholder {
+  position: static;
+  inset: auto;
+  padding: 0 0.5rem;
+  color: #8a7862;
+  font: italic 0.82rem var(--font-body);
+  text-align: center;
+  text-shadow: none;
 }
 
 .custom-bookmark-tassel-svg {
@@ -7592,15 +7774,15 @@ body:has(.chub-page) .chub-card-arrow {
 
 .cart-item-price,
 .cart-item-total {
-  color: var(--muted);
-  font: 0.78rem var(--font-menu);
+  color: var(--fg);
+  font: 600 1rem var(--font-menu);
   text-align: right;
   white-space: nowrap;
 }
 
 .cart-item-total {
   color: var(--fg);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .cart-continue {
@@ -8077,4 +8259,14 @@ body:has(.chub-page) .chub-card-arrow {
   .digital-pdp-info {
     padding-inline: 1rem;
   }
+}
+
+/* Shared Arabic customer-feedback heading treatment. */
+.feedback-page[dir="rtl"] .feedback-page__eyebrow {
+  font-family: var(--font-arabic-heading);
+  font-size: clamp(3.2rem, 8vw, 7rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 0.88;
+  text-transform: none;
 }

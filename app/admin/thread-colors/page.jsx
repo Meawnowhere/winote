@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase-server";
 import { revalidatePath } from "next/cache";
+import HexColorInput from "@/components/admin/HexColorInput";
 
 async function createThreadColor(formData) {
   "use server";
@@ -106,7 +107,11 @@ export default async function ThreadColorsPage() {
         </div>
         <div className="admin-field">
           <label>Color</label>
-          <input type="color" name="hex" defaultValue="#bd684b" required />
+          <HexColorInput
+            name="hex"
+            defaultValue="#bd684b"
+            label="thread color"
+          />
         </div>
         <button
           type="submit"

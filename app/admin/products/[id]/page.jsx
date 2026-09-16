@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase-server";
 import { redirect, notFound } from "next/navigation";
 import ColorSwatchPicker from "@/components/admin/ColorSwatchPicker";
 import ImageUploadPicker from "@/components/admin/ImageUploadPicker";
+import SubmitButton from "@/components/admin/SubmitButton";
 
 async function updateProduct(id, formData) {
   "use server";
@@ -70,6 +71,56 @@ async function deleteImage(productId, imageId) {
   redirect(`/admin/products/${productId}`);
 }
 
+// Reassigns sort_order 0..n-1 for a product's images in the given id order.
+// Used by both "make cover" (move to front) and the left/right nudges below
+// so the picture shown first everywhere on the storefront is always the one
+// the admin picked, not just whichever happened to upload first.
+async function applyImageOrder(supabase, productId, orderedIds) {
+  await Promise.all(
+    orderedIds.map((imageId, index) =>
+      supabase
+        .from("product_images")
+        .update({ sort_order: index })
+        .eq("id", imageId),
+    ),
+  );
+}
+
+async function setCoverImage(productId, imageId) {
+  "use server";
+  const supabase = await createClient();
+  const { data: images } = await supabase
+    .from("product_images")
+    .select("id")
+    .eq("product_id", productId)
+    .order("sort_order");
+
+  const ids = (images || []).map((i) => i.id);
+  const reordered = [imageId, ...ids.filter((id) => id !== imageId)];
+  await applyImageOrder(supabase, productId, reordered);
+  redirect(`/admin/products/${productId}`);
+}
+
+async function moveImage(productId, imageId, direction) {
+  "use server";
+  const supabase = await createClient();
+  const { data: images } = await supabase
+    .from("product_images")
+    .select("id")
+    .eq("product_id", productId)
+    .order("sort_order");
+
+  const ids = (images || []).map((i) => i.id);
+  const index = ids.indexOf(imageId);
+  const swapWith = direction === "left" ? index - 1 : index + 1;
+  if (index === -1 || swapWith < 0 || swapWith >= ids.length) {
+    redirect(`/admin/products/${productId}`);
+  }
+  [ids[index], ids[swapWith]] = [ids[swapWith], ids[index]];
+  await applyImageOrder(supabase, productId, ids);
+  redirect(`/admin/products/${productId}`);
+}
+
 export default async function EditProductPage({ params }) {
   const { id } = await params;
   const supabase = await createClient();
@@ -98,17 +149,49 @@ export default async function EditProductPage({ params }) {
       {images?.length > 0 && (
         <>
           <p className="admin-section-label" style={{ marginTop: 0 }}>
-            Current images
+            Current images — the first one is the cover shown on the shop and
+            product page
           </p>
           <div className="admin-image-strip">
-            {images.map((img) => (
-              <div key={img.id} className="admin-image-thumb">
+            {images.map((img, i) => (
+              <div
+                key={img.id}
+                className="admin-image-thumb admin-image-existing"
+              >
                 <img src={img.url} alt="" />
-                <form action={deleteImage.bind(null, id, img.id)}>
-                  <button type="submit" aria-label="Remove image">
-                    ×
-                  </button>
-                </form>
+                {i === 0 ? (
+                  <span className="admin-image-cover-badge">Cover</span>
+                ) : (
+                  <span className="admin-image-order-badge">{i + 1}</span>
+                )}
+                <div className="admin-image-thumb-actions">
+                  {i !== 0 && (
+                    <form action={setCoverImage.bind(null, id, img.id)}>
+                      <button type="submit" title="Make cover" aria-label="Make cover">
+                        ★
+                      </button>
+                    </form>
+                  )}
+                  {i > 0 && (
+                    <form action={moveImage.bind(null, id, img.id, "left")}>
+                      <button type="submit" title="Move earlier" aria-label="Move earlier">
+                        ‹
+                      </button>
+                    </form>
+                  )}
+                  {i < images.length - 1 && (
+                    <form action={moveImage.bind(null, id, img.id, "right")}>
+                      <button type="submit" title="Move later" aria-label="Move later">
+                        ›
+                      </button>
+                    </form>
+                  )}
+                  <form action={deleteImage.bind(null, id, img.id)}>
+                    <button type="submit" title="Remove" aria-label="Remove image">
+                      ×
+                    </button>
+                  </form>
+                </div>
               </div>
             ))}
           </div>
@@ -193,19 +276,13 @@ export default async function EditProductPage({ params }) {
           Visible on storefront
         </label>
 
-        <button
-          type="submit"
-          className="admin-btn"
-          style={{ justifySelf: "start" }}
-        >
-          Save changes
-        </button>
+        <SubmitButton pendingLabel="Saving…">Save changes</SubmitButton>
       </form>
 
       <form action={deleteWithId} style={{ marginTop: "1.5rem" }}>
-        <button type="submit" className="admin-btn danger">
+        <SubmitButton danger pendingLabel="Deleting…">
           Delete product
-        </button>
+        </SubmitButton>
       </form>
     </div>
   );

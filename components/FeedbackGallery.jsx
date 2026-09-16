@@ -167,7 +167,7 @@ export default function FeedbackGallery({
             ? isAr
               ? "جار التحميل"
               : "Gathering notes"
-            : `${safePhotos.length} ${isAr ? "صور" : safePhotos.length === 1 ? "photograph" : "photographs"}`}
+            : `${safePhotos.length} ${isAr ? "صور" : safePhotos.length === 1 ? "photo" : "photos"}`}
         </p>
       </div>
 

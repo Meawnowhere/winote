@@ -165,9 +165,9 @@ export default function ProductCustomizer({ productKey, threadColors }) {
   const [threadMode, setThreadMode] = useState("with");
   const [threadColor, setThreadColor] = useState(threadColorOptions[0].value);
   const [quantity, setQuantity] = useState(1);
-  const [imageError, setImageError] = useState("");
+  const [imageErrorKey, setImageErrorKey] = useState("");
   const [added, setAdded] = useState(false);
-  const [validationError, setValidationError] = useState("");
+  const [validationErrorKey, setValidationErrorKey] = useState("");
 
   const size =
     config.options.find((option) => option.id === sizeId) || config.options[0];
@@ -219,16 +219,22 @@ export default function ProductCustomizer({ productKey, threadColors }) {
     [isAr],
   );
 
+  // Errors are held as keys and looked up here, so a message raised in one
+  // language is re-rendered in the other the moment the customer switches —
+  // holding the resolved string in state left stale English on the Arabic page.
+  const imageError = imageErrorKey ? copy[imageErrorKey] : "";
+  const validationError = validationErrorKey ? copy[validationErrorKey] : "";
+
   const handleImage = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/") || file.size > 8 * 1024 * 1024) {
-      setImageError(copy.imageError);
+      setImageErrorKey("imageError");
       return;
     }
     try {
-      setImageError("");
-      setValidationError("");
+      setImageErrorKey("");
+      setValidationErrorKey("");
       const { blob, previewUrl } = await compressImageToBlob(file);
       setImage(previewUrl); // shows instantly, no network wait
       setUploadedImageUrl(null);
@@ -237,7 +243,7 @@ export default function ProductCustomizer({ productKey, threadColors }) {
       setUploadedImageUrl(publicUrl);
     } catch (err) {
       console.error("ProductCustomizer: image upload failed", err);
-      setImageError(copy.imageError);
+      setImageErrorKey("imageError");
     } finally {
       setUploading(false);
     }
@@ -271,23 +277,23 @@ export default function ProductCustomizer({ productKey, threadColors }) {
 
   const validateBeforeCart = () => {
     if (requiresImage && !image) {
-      setValidationError(copy.chooseFirst);
+      setValidationErrorKey("chooseFirst");
       setActiveStep("image");
       return false;
     }
     if (requiresImage && uploading) {
-      setValidationError(copy.stillUploading);
+      setValidationErrorKey("stillUploading");
       setActiveStep("image");
       return false;
     }
     if (requiresImage && image && !uploadedImageUrl) {
       // upload failed silently or was interrupted — don't let a broken
       // link end up in someone's cart
-      setValidationError(copy.imageError);
+      setValidationErrorKey("imageError");
       setActiveStep("image");
       return false;
     }
-    setValidationError("");
+    setValidationErrorKey("");
     return true;
   };
 
@@ -553,6 +559,9 @@ export default function ProductCustomizer({ productKey, threadColors }) {
             productKey={productKey}
             image={image}
             imageLabel={isAr ? "صورتك" : "Your image"}
+            emptyLabel={
+              isAr ? "ستظهر صورتك هنا" : "Your image appears here"
+            }
             frameColor={frameColor}
             sizeId={sizeId}
             threadMode={threadMode}

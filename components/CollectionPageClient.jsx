@@ -27,7 +27,7 @@ export default function CollectionPageClient({ slug, initialProducts }) {
       {collectionProducts.length === 0 ? (
         <p className="admin-empty">
           {isAr
-            ? "لا توجد منتجات في هذه المجموعة بعد. تأكد من أن الفئة في لوحة التحكم لها نفس المعرّف (slug)."
+            ? "لا توجد منتجات في هذه المجموعة بعد."
             : "No products in this collection yet "}
         </p>
       ) : (

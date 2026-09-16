@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 import ColorSwatchPicker from "@/components/admin/ColorSwatchPicker";
 import ImageUploadPicker from "@/components/admin/ImageUploadPicker";
+import SubmitButton from "@/components/admin/SubmitButton";
 
 async function createProduct(formData) {
   "use server";
@@ -119,13 +120,9 @@ export default async function NewProductPage() {
 
         <ColorSwatchPicker name="swatches" />
 
-        <button
-          type="submit"
-          className="admin-btn"
-          style={{ justifySelf: "start" }}
-        >
+        <SubmitButton pendingLabel="Creating product…">
           Create product
-        </button>
+        </SubmitButton>
       </form>
     </div>
   );

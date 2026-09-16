@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import HexColorInput from "@/components/admin/HexColorInput";
 
 export default function ColorSwatchPicker({
   name = "swatches",
@@ -29,13 +30,11 @@ export default function ColorSwatchPicker({
       <div className="admin-swatch-list">
         {colors.map((c, i) => (
           <div key={i} className="admin-swatch-row">
-            <input
-              type="color"
+            <HexColorInput
               value={c}
-              onChange={(e) => updateColor(i, e.target.value)}
-              aria-label={`Color ${i + 1}`}
+              onChange={(v) => updateColor(i, v)}
+              label={`Color ${i + 1}`}
             />
-            <span className="admin-swatch-hex">{c.toUpperCase()}</span>
             <button
               type="button"
               onClick={() => removeColor(i)}

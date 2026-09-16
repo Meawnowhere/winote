@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase-server";
+import { sendNewOrderEmail } from "@/lib/order-notifications";
 
 function generateOrderNumber() {
   const stamp = Date.now().toString(36).toUpperCase();
@@ -110,6 +111,33 @@ export async function submitOrder(payload) {
     console.error("submitOrder: failed to insert order_items", itemsError);
     // Order row exists but items failed — surface this rather than pretending it worked.
     return { error: itemsError.message };
+  }
+
+  // Notify the shop owner by email. This never blocks or fails the order
+  // itself — the order is already saved above regardless of whether the
+  // email goes out.
+  try {
+    await sendNewOrderEmail({
+      orderNumber: order.order_number,
+      firstName,
+      lastName,
+      phone,
+      instagram,
+      address,
+      commune,
+      wilaya,
+      deliveryType,
+      deliveryPrice,
+      subtotal,
+      total,
+      items: items.map((item) => ({
+        name: item.name,
+        quantity: item.quantity,
+        price: item.price,
+      })),
+    });
+  } catch (err) {
+    console.error("submitOrder: sendNewOrderEmail failed", err);
   }
 
   return { orderNumber: order.order_number };

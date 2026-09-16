@@ -9,6 +9,7 @@ export default async function BundlesPage() {
     .select(
       `
       id, name_en, name_ar, description_en, description_ar, price, image_url,
+      bundle_images ( url, sort_order ),
       bundle_items ( product_id, products ( id, name_en, name_ar, product_images ( url ) ) )
     `,
     )

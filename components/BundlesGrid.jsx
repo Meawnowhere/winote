@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
 
@@ -10,16 +11,25 @@ export default function BundlesGrid({ bundles }) {
   const isAr = lang === "ar";
   const [added, setAdded] = useState(null);
 
-  const handleAdd = (bundle) => {
+  const coverFor = (bundle) => {
+    const bundleImages = (bundle.bundle_images || [])
+      .slice()
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
     const firstProductImage =
       bundle.bundle_items?.[0]?.products?.product_images?.[0]?.url;
+    return bundleImages[0]?.url || bundle.image_url || firstProductImage || null;
+  };
+
+  const handleAdd = (e, bundle) => {
+    e.preventDefault();
+    e.stopPropagation();
     addItem({
       id: bundle.id,
       type: "bundle",
       name_en: bundle.name_en,
       name_ar: bundle.name_ar,
       price: Number(bundle.price),
-      image: bundle.image_url || firstProductImage || null,
+      image: coverFor(bundle),
     });
     setAdded(bundle.id);
     setTimeout(() => setAdded(null), 2000);
@@ -51,12 +61,15 @@ export default function BundlesGrid({ bundles }) {
             const productNames = (bundle.bundle_items || [])
               .map((bi) => (isAr ? bi.products?.name_ar : bi.products?.name_en))
               .filter(Boolean);
-            const image =
-              bundle.image_url ||
-              bundle.bundle_items?.[0]?.products?.product_images?.[0]?.url;
+            const image = coverFor(bundle);
 
             return (
-              <article key={bundle.id} className="bundle-card">
+              <Link
+                key={bundle.id}
+                href={`/bundles/${bundle.id}`}
+                className="bundle-card"
+                style={{ textDecoration: "none", color: "inherit" }}
+              >
                 <div className="bundle-image">
                   {image ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -92,7 +105,7 @@ export default function BundlesGrid({ bundles }) {
                   <strong>
                     {Number(bundle.price).toLocaleString()} {isAr ? "دج" : "DA"}
                   </strong>
-                  <button type="button" onClick={() => handleAdd(bundle)}>
+                  <button type="button" onClick={(e) => handleAdd(e, bundle)}>
                     {added === bundle.id
                       ? isAr
                         ? "تمت الإضافة ✓"
@@ -102,7 +115,7 @@ export default function BundlesGrid({ bundles }) {
                         : "Add bundle to cart"}
                   </button>
                 </div>
-              </article>
+              </Link>
             );
           })}
         </section>

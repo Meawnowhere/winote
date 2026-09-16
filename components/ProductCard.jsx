@@ -1,12 +1,33 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCart } from "@/context/CartContext";
 
 export default function ProductCard({ product }) {
   const { lang } = useLanguage();
+  const { addItem } = useCart();
   const isAr = lang === "ar";
+  const [added, setAdded] = useState(false);
+
+  const handleAddToCart = (e) => {
+    // Card is wrapped in a Link — without these the click would just
+    // navigate to the product page instead of adding it to the cart.
+    e.preventDefault();
+    e.stopPropagation();
+    addItem({
+      id: product.id,
+      type: "product",
+      name_en: product.name,
+      name_ar: product.nameAr,
+      price: Number(product.price),
+      image: product.image,
+    });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1800);
+  };
 
   return (
     <article className="shop-product-card">
@@ -40,9 +61,19 @@ export default function ProductCard({ product }) {
               {isAr ? product.badgeAr : product.badge}
             </span>
           )}
-          <span className="shop-product-action">
-            {isAr ? "أضف إلى السلة" : "Add to cart"}
-          </span>
+          <button
+            type="button"
+            className="shop-product-action"
+            onClick={handleAddToCart}
+          >
+            {added
+              ? isAr
+                ? "أضيف ✓"
+                : "Added ✓"
+              : isAr
+                ? "أضف إلى السلة"
+                : "Add to cart"}
+          </button>
         </div>
 
         <div className="shop-product-details" dir={isAr ? "rtl" : "ltr"}>

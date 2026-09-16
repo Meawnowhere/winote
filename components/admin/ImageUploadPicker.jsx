@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 // Uploads were slow on some devices even on the same connection because
 // phone cameras produce huge originals (a modern phone photo is easily
@@ -86,6 +86,19 @@ export default function ImageUploadPicker({
   const [previews, setPreviews] = useState([]);
   const [processing, setProcessing] = useState(false);
 
+  const inputRef = useRef(null);
+
+  // Re-sync the file input's FileList to match `previews`' current order,
+  // so the order the admin sees on screen — cover first — is the order the
+  // server action receives and saves as sort_order.
+  const syncInput = (files) => {
+    const input = inputRef.current;
+    if (!input || typeof DataTransfer === "undefined") return;
+    const dataTransfer = new DataTransfer();
+    files.forEach((file) => dataTransfer.items.add(file));
+    input.files = dataTransfer.files;
+  };
+
   const handleChange = async (e) => {
     const input = e.target;
     const files = Array.from(input.files || []);
@@ -101,18 +114,37 @@ export default function ImageUploadPicker({
     // Swap the input's file list for the compressed versions so the form
     // submission (and any server action reading this input) sends the
     // smaller files instead of the original, untouched ones.
-    if (typeof DataTransfer !== "undefined") {
-      const dataTransfer = new DataTransfer();
-      compressed.forEach((file) => dataTransfer.items.add(file));
-      input.files = dataTransfer.files;
-    }
+    syncInput(compressed);
 
     setPreviews(
       compressed.map((file) => ({
         url: URL.createObjectURL(file),
         name: file.name,
+        file,
       })),
     );
+  };
+
+  const reorder = (from, to) => {
+    setPreviews((current) => {
+      if (to < 0 || to >= current.length) return current;
+      const next = current.slice();
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      syncInput(next.map((p) => p.file));
+      return next;
+    });
+  };
+
+  const makeCover = (index) => reorder(index, 0);
+  const moveLeft = (index) => reorder(index, index - 1);
+  const moveRight = (index) => reorder(index, index + 1);
+  const removePreview = (index) => {
+    setPreviews((current) => {
+      const next = current.filter((_, i) => i !== index);
+      syncInput(next.map((p) => p.file));
+      return next;
+    });
   };
 
   return (
@@ -120,6 +152,7 @@ export default function ImageUploadPicker({
       <label>{label}</label>
       <div className="admin-dropzone">
         <input
+          ref={inputRef}
           type="file"
           name={name}
           accept="image/*"
@@ -130,7 +163,7 @@ export default function ImageUploadPicker({
           {processing
             ? "Optimizing images…"
             : previews.length
-              ? `${previews.length} image${previews.length > 1 ? "s" : ""} selected`
+              ? `${previews.length} image${previews.length > 1 ? "s" : ""} selected — first one is the cover`
               : "Drop images or click to upload — you can select several at once"}
         </span>
       </div>
@@ -139,10 +172,51 @@ export default function ImageUploadPicker({
         <div className="admin-image-strip">
           {previews.map((p, i) => (
             <div
-              key={i}
+              key={p.url}
               className="admin-image-thumb admin-image-thumb-preview"
             >
               <img src={p.url} alt={p.name} />
+              {i === 0 ? (
+                <span className="admin-image-cover-badge">Cover</span>
+              ) : (
+                <span className="admin-image-order-badge">{i + 1}</span>
+              )}
+              <div className="admin-image-thumb-actions">
+                {i !== 0 && (
+                  <button
+                    type="button"
+                    onClick={() => makeCover(i)}
+                    title="Make cover"
+                  >
+                    ★
+                  </button>
+                )}
+                {i > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => moveLeft(i)}
+                    title="Move earlier"
+                  >
+                    ‹
+                  </button>
+                )}
+                {i < previews.length - 1 && (
+                  <button
+                    type="button"
+                    onClick={() => moveRight(i)}
+                    title="Move later"
+                  >
+                    ›
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removePreview(i)}
+                  title="Remove"
+                >
+                  ×
+                </button>
+              </div>
             </div>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
+import SubmitButton from "@/components/admin/SubmitButton";
 
 async function createDigitalProduct(formData) {
   "use server";
@@ -170,13 +171,7 @@ export default async function NewDigitalDownloadPage({ searchParams }) {
           <input type="file" name="file" accept="application/pdf" required />
         </div>
 
-        <button
-          type="submit"
-          className="admin-btn"
-          style={{ justifySelf: "start" }}
-        >
-          Create
-        </button>
+        <SubmitButton pendingLabel="Uploading…">Create</SubmitButton>
       </form>
     </div>
   );

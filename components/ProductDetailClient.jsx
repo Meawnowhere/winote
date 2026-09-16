@@ -172,7 +172,7 @@ export default function ProductDetailClient({ product, suggestion }) {
                   width: "72px",
                   height: "72px",
                   position: "relative",
-                  background: "var(--primary-lt)",
+                  background: "var(--bg)",
                   border:
                     selectedImage === i
                       ? "2px solid var(--primary)"
@@ -202,7 +202,7 @@ export default function ProductDetailClient({ product, suggestion }) {
               flex: 1,
               minWidth: 0,
               position: "relative",
-              background: "var(--primary-lt)",
+              background: "var(--bg)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -626,18 +626,23 @@ export default function ProductDetailClient({ product, suggestion }) {
           >
             {isAr ? "أكمل المجموعة" : "Complete the set"}
           </p>
-          <h2
-            style={{
-              fontFamily: headingFont,
-              fontSize: "1.25rem",
-              fontWeight: "400",
-              color: "var(--fg)",
-              marginBottom: "1.25rem",
-              overflowWrap: "break-word",
-            }}
+          <Link
+            href={`/bundles/${suggestion.bundle.id}`}
+            style={{ textDecoration: "none", color: "inherit" }}
           >
-            {isAr ? suggestion.bundle.name_ar : suggestion.bundle.name_en}
-          </h2>
+            <h2
+              style={{
+                fontFamily: headingFont,
+                fontSize: "1.25rem",
+                fontWeight: "400",
+                color: "var(--fg)",
+                marginBottom: "1.25rem",
+                overflowWrap: "break-word",
+              }}
+            >
+              {isAr ? suggestion.bundle.name_ar : suggestion.bundle.name_en}
+            </h2>
+          </Link>
           <p
             className={isAr ? "font-arabic-body" : "font-body"}
             style={{
@@ -745,7 +750,7 @@ export default function ProductDetailClient({ product, suggestion }) {
                   >
                     <div
                       style={{
-                        background: "var(--primary-lt)",
+                        background: "var(--bg)",
                         aspectRatio: "3/4",
                         position: "relative",
                         marginBottom: "0.875rem",
