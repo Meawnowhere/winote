@@ -28,6 +28,26 @@ export default function ProductDetailClient({ product, suggestion }) {
   const [added, setAdded] = useState(false);
   const [suggestionAdded, setSuggestionAdded] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
+  const [isZooming, setIsZooming] = useState(false);
+  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const [zoomLevel, setZoomLevel] = useState(2);
+
+  const updateZoomPos = (clientX, clientY, rect) => {
+    const x = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+    const y = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+    setZoomPos({ x, y });
+  };
+
+  const handleZoomMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    updateZoomPos(e.clientX, e.clientY, rect);
+  };
+
+  const handleZoomTouchMove = (e) => {
+    if (!e.touches?.[0]) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    updateZoomPos(e.touches[0].clientX, e.touches[0].clientY, rect);
+  };
   const selectedColorName = selectedColor
     ? nearestColorName(selectedColor)
     : null;
@@ -198,6 +218,7 @@ export default function ProductDetailClient({ product, suggestion }) {
 
           {/* Main Image */}
           <div
+            className="pdp-zoom-frame"
             style={{
               flex: 1,
               minWidth: 0,
@@ -207,7 +228,17 @@ export default function ProductDetailClient({ product, suggestion }) {
               alignItems: "center",
               justifyContent: "center",
               minHeight: "500px",
+              overflow: "hidden",
+              cursor: "zoom-in",
             }}
+            onMouseEnter={() => setIsZooming(true)}
+            onMouseLeave={() => setIsZooming(false)}
+            onMouseMove={handleZoomMove}
+            onTouchStart={(e) => {
+              setIsZooming((z) => !z);
+              handleZoomTouchMove(e);
+            }}
+            onTouchMove={handleZoomTouchMove}
           >
             <Image
               src={productImages[selectedImage]}
@@ -218,6 +249,75 @@ export default function ProductDetailClient({ product, suggestion }) {
               sizes="(max-width: 768px) 100vw, 50vw"
               style={{ objectFit: "contain" }}
             />
+
+            {isZooming && (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  backgroundImage: `url(${productImages[selectedImage]})`,
+                  backgroundRepeat: "no-repeat",
+                  backgroundSize: `${zoomLevel * 100}%`,
+                  backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
+                  pointerEvents: "none",
+                }}
+              />
+            )}
+
+            {/* Zoom in / out controls */}
+            <div
+              className="pdp-zoom-controls"
+              style={{
+                position: "absolute",
+                bottom: "0.75rem",
+                insetInlineEnd: "0.75rem",
+                display: "flex",
+                gap: "0.4rem",
+                zIndex: 2,
+              }}
+            >
+              <button
+                type="button"
+                aria-label={isAr ? "تصغير" : "Zoom out"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoomLevel((z) => Math.max(1.5, +(z - 0.5).toFixed(1)));
+                }}
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  border: "1px solid var(--border)",
+                  background: "var(--surface, #fff)",
+                  color: "var(--fg)",
+                  cursor: "pointer",
+                  fontSize: "1rem",
+                  lineHeight: 1,
+                }}
+              >
+                −
+              </button>
+              <button
+                type="button"
+                aria-label={isAr ? "تكبير" : "Zoom in"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoomLevel((z) => Math.min(4, +(z + 0.5).toFixed(1)));
+                }}
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  border: "1px solid var(--border)",
+                  background: "var(--surface, #fff)",
+                  color: "var(--fg)",
+                  cursor: "pointer",
+                  fontSize: "1rem",
+                  lineHeight: 1,
+                }}
+              >
+                +
+              </button>
+            </div>
           </div>
         </div>
 
@@ -554,6 +654,7 @@ export default function ProductDetailClient({ product, suggestion }) {
                 overflowWrap: "anywhere",
                 wordBreak: "break-word",
                 maxWidth: "100%",
+                whiteSpace: "pre-line",
               }}
             >
               {isAr ? product.description_ar : product.description_en}
@@ -652,6 +753,7 @@ export default function ProductDetailClient({ product, suggestion }) {
               maxWidth: "560px",
               overflowWrap: "break-word",
               wordBreak: "break-word",
+              whiteSpace: "pre-line",
             }}
           >
             {isAr

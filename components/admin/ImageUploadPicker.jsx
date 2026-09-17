@@ -101,28 +101,34 @@ export default function ImageUploadPicker({
 
   const handleChange = async (e) => {
     const input = e.target;
-    const files = Array.from(input.files || []);
-    if (!files.length) {
-      setPreviews([]);
-      return;
-    }
+    // A file input's picker REPLACES its whole file list every time you
+    // open it — it doesn't add to what was already there. That's why
+    // picking more images was wiping out the ones already chosen: we were
+    // treating input.files as the full set instead of just this pick.
+    // Fix: treat it as new files to add, and merge them into what's
+    // already in `previews` instead of overwriting it.
+    const newFiles = Array.from(input.files || []);
+    if (!newFiles.length) return; // dialog cancelled — keep what's already picked
 
     setProcessing(true);
-    const compressed = await Promise.all(files.map(compressImage));
+    const compressed = await Promise.all(newFiles.map(compressImage));
     setProcessing(false);
 
-    // Swap the input's file list for the compressed versions so the form
-    // submission (and any server action reading this input) sends the
-    // smaller files instead of the original, untouched ones.
-    syncInput(compressed);
-
-    setPreviews(
-      compressed.map((file) => ({
-        url: URL.createObjectURL(file),
-        name: file.name,
-        file,
-      })),
-    );
+    setPreviews((current) => {
+      const merged = [
+        ...current,
+        ...compressed.map((file) => ({
+          url: URL.createObjectURL(file),
+          name: file.name,
+          file,
+        })),
+      ];
+      // Swap the input's file list for the full merged set (existing +
+      // newly compressed) so the form submission sends everything picked
+      // so far, not just the latest pick.
+      syncInput(merged.map((p) => p.file));
+      return merged;
+    });
   };
 
   const reorder = (from, to) => {

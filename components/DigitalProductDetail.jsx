@@ -154,7 +154,7 @@ export default function DigitalProductDetail({ product }) {
               <p className="digital-pdp-desc-label">
                 {isAr ? "الوصف" : "DESCRIPTION"}
               </p>
-              <p>{description}</p>
+              <p style={{ whiteSpace: "pre-line" }}>{description}</p>
             </div>
           )}
         </div>

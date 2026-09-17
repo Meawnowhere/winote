@@ -15,9 +15,6 @@ async function createBundle(formData) {
   if (!name_en || !name_ar || !Number.isFinite(price) || price < 0) {
     throw new Error("Please fill in all required fields with valid values.");
   }
-  if (productIds.length < 2) {
-    throw new Error("Pick at least 2 products for a bundle.");
-  }
 
   const { data: bundle, error } = await supabase
     .from("bundles")
@@ -39,10 +36,12 @@ async function createBundle(formData) {
     bundle_id: bundle.id,
     product_id,
   }));
-  const { error: itemsError } = await supabase
-    .from("bundle_items")
-    .insert(rows);
-  if (itemsError) throw new Error(itemsError.message);
+  if (rows.length > 0) {
+    const { error: itemsError } = await supabase
+      .from("bundle_items")
+      .insert(rows);
+    if (itemsError) throw new Error(itemsError.message);
+  }
 
   // Bundle's own gallery images — first one uploaded is the cover shown on
   // the bundle card and bundle detail page (falls back to image_url, then
@@ -135,9 +134,8 @@ export default async function NewBundlePage() {
         <div className="admin-field">
           <label>Take this too</label>
           <p className="admin-empty" style={{ margin: "0 0 0.75rem", padding: 0, textAlign: "left" }}>
-            Pick at least 2 products — these are the individual items included
-            in the bundle, and they're also what shows in the "Take this too"
-            section on the bundle's page.
+            Pick the products included in this bundle — they're also what
+            shows in the "Take this too" section on the bundle's page.
           </p>
           {!products?.length ? (
             <p className="admin-empty">

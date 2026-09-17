@@ -58,64 +58,60 @@ export default function BundlesGrid({ bundles }) {
       ) : (
         <section className="bundle-grid section-pad">
           {bundles.map((bundle) => {
-            const productNames = (bundle.bundle_items || [])
-              .map((bi) => (isAr ? bi.products?.name_ar : bi.products?.name_en))
-              .filter(Boolean);
             const image = coverFor(bundle);
 
             return (
-              <Link
-                key={bundle.id}
-                href={`/bundles/${bundle.id}`}
-                className="bundle-card"
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <div className="bundle-image">
-                  {image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={image}
-                      alt={isAr ? bundle.name_ar : bundle.name_en}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                      }}
-                    />
-                  ) : (
-                    <div
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        background: "var(--bg-soft)",
-                      }}
-                    />
-                  )}
-                </div>
-                <div className="bundle-copy">
-                  <h2 className="font-heading">
-                    {isAr ? bundle.name_ar : bundle.name_en}
-                  </h2>
-                  <p>{isAr ? bundle.description_ar : bundle.description_en}</p>
-                  {productNames.length > 0 && (
-                    <p style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
-                      {productNames.join(" + ")}
+              <article key={bundle.id} className="shop-product-card">
+                <Link
+                  href={`/bundles/${bundle.id}`}
+                  className="shop-product-link"
+                  aria-label={
+                    isAr ? `عرض ${bundle.name_ar}` : `View ${bundle.name_en}`
+                  }
+                >
+                  <div className="shop-product-media">
+                    {image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="shop-product-image shop-product-image-primary"
+                        src={image}
+                        alt={isAr ? bundle.name_ar : bundle.name_en}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                        }}
+                      />
+                    ) : null}
+                    <button
+                      type="button"
+                      className="shop-product-action"
+                      onClick={(e) => handleAdd(e, bundle)}
+                    >
+                      {added === bundle.id
+                        ? isAr
+                          ? "تمت الإضافة ✓"
+                          : "Added ✓"
+                        : isAr
+                          ? "أضف الحزمة إلى السلة"
+                          : "Add to cart"}
+                    </button>
+                  </div>
+
+                  <div className="shop-product-details" dir={isAr ? "rtl" : "ltr"}>
+                    <h2 className={isAr ? "font-arabic-body" : "font-body"}>
+                      {isAr ? bundle.name_ar : bundle.name_en}
+                    </h2>
+                    <p className={isAr ? "font-arabic" : "font-menu"}>
+                      {isAr
+                        ? `${Number(bundle.price).toLocaleString()} دج`
+                        : `${Number(bundle.price).toLocaleString()} DA`}
                     </p>
-                  )}
-                  <strong>
-                    {Number(bundle.price).toLocaleString()} {isAr ? "دج" : "DA"}
-                  </strong>
-                  <button type="button" onClick={(e) => handleAdd(e, bundle)}>
-                    {added === bundle.id
-                      ? isAr
-                        ? "تمت الإضافة ✓"
-                        : "Added ✓"
-                      : isAr
-                        ? "أضف الحزمة إلى السلة"
-                        : "Add bundle to cart"}
-                  </button>
-                </div>
-              </Link>
+                  </div>
+                </Link>
+              </article>
             );
           })}
         </section>

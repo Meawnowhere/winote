@@ -1144,6 +1144,13 @@ html[lang="ar"] .font-menu {
   font-weight: 600;
   margin-bottom: 0.55rem;
 }
+/* English price reads small/thin next to the Arabic version — bump it up
+   a bit so it's easier to read at a glance on the product cards. */
+.shop-product-details p.font-menu {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
 
 /* ==========================================================================
    CATALOG PAGES — newest, collections, bundles, and about
