@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 import ImageUploadPicker from "@/components/admin/ImageUploadPicker";
+import ColorSwatchPicker from "@/components/admin/ColorSwatchPicker";
 import SubmitButton from "@/components/admin/SubmitButton";
 
 async function createBundle(formData) {
@@ -11,6 +12,10 @@ async function createBundle(formData) {
   const name_ar = formData.get("name_ar")?.toString().trim();
   const price = Number(formData.get("price"));
   const productIds = formData.getAll("product_ids");
+  const swatches = (formData.get("swatches")?.toString() || "")
+    .split(",")
+    .map((c) => c.trim())
+    .filter(Boolean);
 
   if (!name_en || !name_ar || !Number.isFinite(price) || price < 0) {
     throw new Error("Please fill in all required fields with valid values.");
@@ -26,6 +31,7 @@ async function createBundle(formData) {
       price,
       image_url: formData.get("image_url")?.toString().trim() || null,
       is_active: formData.get("is_active") === "on",
+      swatches,
     })
     .select("id")
     .single();
@@ -130,6 +136,8 @@ export default async function NewBundlePage() {
             />
           </div>
         </div>
+
+        <ColorSwatchPicker name="swatches" />
 
         <div className="admin-field">
           <label>Take this too</label>

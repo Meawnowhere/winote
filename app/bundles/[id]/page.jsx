@@ -10,7 +10,7 @@ export default async function BundleDetailPage({ params }) {
     .from("bundles")
     .select(
       `
-      id, name_en, name_ar, description_en, description_ar, price, image_url, is_active,
+      id, name_en, name_ar, description_en, description_ar, price, image_url, is_active, swatches,
       bundle_items ( product_id, products ( id, name_en, name_ar, price, product_images ( url, sort_order ) ) )
     `,
     )
@@ -64,6 +64,7 @@ export default async function BundleDetailPage({ params }) {
     description_ar: bundleRow.description_ar,
     price: bundleRow.price,
     images,
+    swatches: Array.isArray(bundleRow.swatches) ? bundleRow.swatches : [],
   };
 
   // "Take this too" is exactly the admin's "Products in this bundle" list.

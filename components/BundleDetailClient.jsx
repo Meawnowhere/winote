@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
+import { nearestColorName } from "@/lib/colorNames";
 
-// bundle: { id, name_en, name_ar, description_en, description_ar, price, images: [url,...] }
+// bundle: { id, name_en, name_ar, description_en, description_ar, price, images: [url,...], swatches: [hex,...] }
 // products: [{ id, name_en, name_ar, price, image }] — the exact picks from
 // the admin's "Products in this bundle" list, shown here as "Take this too".
 export default function BundleDetailClient({ bundle, products }) {
@@ -17,6 +18,10 @@ export default function BundleDetailClient({ bundle, products }) {
   const uiFont = isAr ? "var(--font-arabic)" : "var(--font-menu)";
   const headingFont = isAr ? "var(--font-arabic-heading)" : "var(--font-heading)";
   const bodyFont = isAr ? "var(--font-arabic-body)" : "var(--font-body)";
+
+  const swatches = Array.isArray(bundle.swatches) ? bundle.swatches : [];
+  const [selectedColor, setSelectedColor] = useState(null);
+  const selectedColorName = selectedColor ? nearestColorName(selectedColor) : null;
 
   const images = bundle.images?.length ? bundle.images : ["/images/p2.jpg"];
   const [selectedImage, setSelectedImage] = useState(0);
@@ -46,11 +51,19 @@ export default function BundleDetailClient({ bundle, products }) {
   const [itemAdded, setItemAdded] = useState(null);
   const router = useRouter();
 
+  // Include the chosen color in the cart line's id, same as products —
+  // otherwise picking one color then coming back and picking a different
+  // one would collapse into the same cart row and the customer's actual
+  // choice would silently disappear.
+  const variantId = selectedColorName
+    ? `${bundle.id}-${selectedColorName.en.toLowerCase().replace(/\s+/g, "-")}`
+    : bundle.id;
+
   const buildCartEntry = () => ({
-    id: bundle.id,
+    id: variantId,
     type: "bundle",
-    name_en: bundle.name_en,
-    name_ar: bundle.name_ar,
+    name_en: `${bundle.name_en}${selectedColorName ? ` — Color ${selectedColorName.en}` : ""}`,
+    name_ar: `${bundle.name_ar}${selectedColorName ? ` — اللون ${selectedColorName.ar}` : ""}`,
     price: Number(bundle.price),
     image: images[0],
   });
@@ -287,25 +300,6 @@ export default function BundleDetailClient({ bundle, products }) {
             {isAr ? bundle.name_ar : bundle.name_en}
           </h1>
 
-          {products.length > 0 && (
-            <p
-              className={isAr ? "font-arabic-body" : "font-body"}
-              style={{
-                fontSize: "1rem",
-                color: "var(--muted)",
-                marginBottom: "1.5rem",
-                direction: isAr ? "rtl" : "ltr",
-                overflowWrap: "break-word",
-                wordBreak: "break-word",
-              }}
-            >
-              {products
-                .map((p) => (isAr ? p.name_ar : p.name_en))
-                .filter(Boolean)
-                .join(" + ")}
-            </p>
-          )}
-
           {/* Price */}
           <div
             style={{
@@ -334,6 +328,69 @@ export default function BundleDetailClient({ bundle, products }) {
               marginBottom: "2rem",
             }}
           />
+
+          {/* Color Selector */}
+          {swatches.length > 0 && (
+            <div style={{ marginBottom: "1.25rem" }}>
+              <p
+                style={{
+                  fontFamily: uiFont,
+                  fontSize: "0.72rem",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "var(--muted)",
+                  marginBottom: "0.75rem",
+                  fontWeight: "500",
+                }}
+              >
+                {isAr ? "اللون" : "Color"}
+                {selectedColorName ? (
+                  <span style={{ color: "var(--fg)", textTransform: "none", letterSpacing: 0 }}>
+                    {" "}
+                    · {isAr ? selectedColorName.ar : selectedColorName.en}
+                  </span>
+                ) : null}
+              </p>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "0.6rem",
+                }}
+              >
+                {swatches.map((hex, i) => {
+                  const name = nearestColorName(hex);
+                  return (
+                    <button
+                      key={hex + i}
+                      type="button"
+                      onClick={() => setSelectedColor(hex)}
+                      aria-label={
+                        isAr ? `اختر اللون ${name.ar}` : `Choose color ${name.en}`
+                      }
+                      aria-pressed={selectedColor === hex}
+                      style={{
+                        width: "2rem",
+                        height: "2rem",
+                        borderRadius: "50%",
+                        background: hex,
+                        cursor: "pointer",
+                        boxSizing: "border-box",
+                        border: `1.5px solid ${hex}`,
+                        outline:
+                          selectedColor === hex
+                            ? "1.5px solid var(--fg)"
+                            : "1.5px solid transparent",
+                        outlineOffset: "2px",
+                        transition: "outline-color 0.15s ease",
+                        flexShrink: 0,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Quantity Selector */}
           <div style={{ marginBottom: "1.25rem" }}>
