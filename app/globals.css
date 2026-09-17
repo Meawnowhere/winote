@@ -1061,9 +1061,9 @@ html[lang="ar"] .font-menu {
 .shop-product-image-hover {
   opacity: 0;
 }
-.shop-product-link:hover .shop-product-image-primary,
-.shop-product-link:focus-visible .shop-product-image-primary,
-.shop-product-link:focus-within .shop-product-image-primary {
+.shop-product-link:hover .shop-product-media:has(.shop-product-image-hover) .shop-product-image-primary,
+.shop-product-link:focus-visible .shop-product-media:has(.shop-product-image-hover) .shop-product-image-primary,
+.shop-product-link:focus-within .shop-product-media:has(.shop-product-image-hover) .shop-product-image-primary {
   opacity: 0;
 }
 .shop-product-link:hover .shop-product-image-hover,

@@ -20,6 +20,21 @@ export default function BundlesGrid({ bundles }) {
     return bundleImages[0]?.url || bundle.image_url || firstProductImage || null;
   };
 
+  // Second photo shown on hover, same behaviour as product cards. Falls
+  // back to the first bundled product's photo when the bundle itself only
+  // has one uploaded image, so a hover still shows something different.
+  const hoverImageFor = (bundle) => {
+    const bundleImages = (bundle.bundle_images || [])
+      .slice()
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    if (bundleImages[1]?.url) return bundleImages[1].url;
+    const cover = coverFor(bundle);
+    const firstProductImage =
+      bundle.bundle_items?.[0]?.products?.product_images?.[0]?.url;
+    if (firstProductImage && firstProductImage !== cover) return firstProductImage;
+    return null;
+  };
+
   const handleAdd = (e, bundle) => {
     e.preventDefault();
     e.stopPropagation();
@@ -59,6 +74,7 @@ export default function BundlesGrid({ bundles }) {
         <section className="bundle-grid section-pad">
           {bundles.map((bundle) => {
             const image = coverFor(bundle);
+            const hoverImage = hoverImageFor(bundle);
 
             return (
               <article key={bundle.id} className="shop-product-card">
@@ -76,6 +92,22 @@ export default function BundlesGrid({ bundles }) {
                         className="shop-product-image shop-product-image-primary"
                         src={image}
                         alt={isAr ? bundle.name_ar : bundle.name_en}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                        }}
+                      />
+                    ) : null}
+                    {hoverImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="shop-product-image shop-product-image-hover"
+                        src={hoverImage}
+                        alt=""
+                        aria-hidden="true"
                         style={{
                           position: "absolute",
                           inset: 0,
